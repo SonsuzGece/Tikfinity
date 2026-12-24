@@ -507,7 +507,7 @@ function createStudioWindow() {
     height: 850,
     minWidth: 1040,
     minHeight: 700,
-    title: 'TikGift Overlay Studio v2.3',
+    title: 'TikGift Overlay Studio v2.3.1',
     icon: fs.existsSync(iconPath) ? iconPath : undefined,
     backgroundColor: '#0F111A',
     autoHideMenuBar: true,

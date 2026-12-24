@@ -87,14 +87,14 @@ function normalizeMyInstantsAudioUrl(raw) {
   return `https://www.myinstants.com${clean.startsWith('/') ? '' : '/'}${clean}`;
 }
 
-// Nested-div-safe parser: splits by instant card boundaries AND falls back to direct play() scanning
+// Nested-div-safe parser: splits by instant card boundaries AND falls back to direct /media/sounds/ scan
 function parseMyInstantsHtml(html) {
   const results = [];
   const seen = new Set();
   if (!html) return results;
 
   // Strategy 1: Split HTML at each <div class="instant"...> card boundary
-  const parts = html.split(/<div[^>]+class="[^"]*instant[^"]*"[^>]*>/i);
+  const parts = html.split(/<div[^>]+class="[^"]*\binstant\b[^"]*"[^>]*>/i);
   if (parts.length > 1) {
     for (let i = 1; i < parts.length; i++) {
       const chunk = parts[i].slice(0, 2200);
@@ -133,7 +133,7 @@ function parseMyInstantsHtml(html) {
 
   // Strategy 2: Direct scan for /media/sounds/*.mp3 in case markup structure changes
   if (results.length === 0) {
-    const re = /(\/media\/sounds\/[^'"\s<>\]+?\.(?:mp3|wav|ogg))/gi;
+    const re = /(\/media\/sounds\/[^'"\s<>\\]+?\.(?:mp3|wav|ogg))/gi;
     let m;
     while ((m = re.exec(html)) !== null) {
       const audioUrl = normalizeMyInstantsAudioUrl(m[1]);
@@ -208,7 +208,7 @@ async function searchMyInstants(query, mode = 'search') {
     return parseMyInstantsHtml(html);
   }
 
-  // Search both EN and TR endpoints for best coverage of global + Turkish memes
+  // Search both TR and EN endpoints for best coverage of global + Turkish memes
   let items = [];
   const searchUrls = [
     `https://www.myinstants.com/tr/search/?name=${encodeURIComponent(q)}`,
