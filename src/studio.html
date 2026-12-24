@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TikGift Overlay Studio</title>
+  <style>
+    :root {
+      --bg: #0c0e16;
+      --panel: #131624;
+      --card: #1a1f33;
+      --card-hover: #222842;
+      --border: #28304d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #ff2d55;
+      --accent-hover: #ff4b6e;
+      --cyan: #22d3ee;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+      overflow: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #2c3556; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3e4a75; }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 190px;
+    }
+    .brand img {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      object-fit: cover;
+    }
+    .brand-title {
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.2px;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .live-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 5px 8px;
+      border-radius: 10px;
+      flex: 1;
+      max-width: 520px;
+    }
+    .live-bar input {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      outline: none;
+      font-size: 13px;
+      font-weight: 600;
+      flex: 1;
+      min-width: 120px;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      background: #1f253d;
+      color: var(--muted);
+    }
+    .status-pill .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
+    }
+    .status-pill.connected { background: rgba(16, 185, 129, 0.16); color: #34d399; }
+    .status-pill.connected .dot { background: #10b981; box-shadow: 0 0 8px #10b981; }
+    .status-pill.connecting { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .status-pill.connecting .dot { background: #f59e0b; }
+    .status-pill.error { background: rgba(239, 68, 68, 0.16); color: #f87171; }
+    .status-pill.error .dot { background: #ef4444; }
+
+    .quick-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--card-hover); border-color: #3d4873; }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-green { background: #059669; border-color: #059669; color: #fff; }
+    .btn-green:hover { background: #10b981; border-color: #10b981; }
+    .btn-cyan { background: rgba(34, 211, 238, 0.15); border-color: rgba(34, 211, 238, 0.45); color: #67e8f9; }
+    .btn-cyan:hover { background: rgba(34, 211, 238, 0.25); }
+    .btn-danger { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.28); }
+    .btn-sm { padding: 5px 9px; font-size: 11px; }
+    .btn.active-toggle { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 0 14px rgba(255,45,85,0.45); }
+
+    /* TABS */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .tabs {
+      display: flex;
+      gap: 4px;
+    }
+    .tab-btn {
+      padding: 10px 16px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: #fff; border-bottom-color: var(--accent); }
+    .shortcuts-hint {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .shortcuts-hint kbd {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 5px;
+      color: var(--text);
+      font-family: inherit;
+      font-weight: 700;
+    }
+
+    /* MAIN CONTENT */
+    .tab-panel {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .tab-panel.active {
+      display: flex;
+    }
+
+    /* TAB 1: GIFTS SPLIT LAYOUT */
+    .sidebar {
+      width: 320px;
+      flex-shrink: 0;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .sidebar-head {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sidebar-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .slot-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .slot-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .slot-card:hover { background: var(--card-hover); }
+    .slot-card.selected {
+      border-color: var(--accent);
+      background: rgba(255, 45, 85, 0.1);
+    }
+    .slot-card.disabled-slot { opacity: 0.45; }
+    .slot-card img {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .slot-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .slot-title-line {
+      font-weight: 800;
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .slot-meta {
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 2px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      background: #273052;
+      color: #cbd5e1;
+    }
+    .badge.audio { background: rgba(34, 211, 238, 0.18); color: #67e8f9; }
+    .badge.video { background: rgba(168, 85, 247, 0.22); color: #d8b4fe; }
+    .slot-card-btns {
+      display: flex;
+      gap: 4px;
+    }
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+    .icon-btn:hover { background: #2c3556; }
+
+    /* EDITOR AREA */
+    .editor-pane {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 22px 40px;
+    }
+    .empty-state {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .editor-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .editor-header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .editor-preview-icon {
+      width: 54px;
+      height: 54px;
+      object-fit: contain;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px;
+    }
+
+    .section-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff;
+      margin: 0 0 12px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .section-title small {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 11px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .field label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+    .field input[type="text"],
+    .field input[type="password"],
+    .field input[type="number"],
+    .field select,
+    .field textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+    .field textarea { resize: vertical; min-height: 60px; font-weight: 700; }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--accent);
+    }
+    .field input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+    .field input[type="color"] {
+      width: 100%;
+      height: 36px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      cursor: pointer;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 6px;
+    }
+    .check-row input { width: 16px; height: 16px; accent-color: var(--accent); }
+
+    /* GIFT PICKER GRID */
+    .gift-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+      gap: 8px;
+      max-height: 215px;
+      overflow-y: auto;
+      padding: 4px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .gift-pick {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 7px 4px;
+      border-radius: 9px;
+      background: var(--panel);
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      text-align: center;
+    }
+    .gift-pick:hover { background: var(--card-hover); }
+    .gift-pick.active {
+      border-color: var(--accent);
+      background: rgba(255, 45, 85, 0.16);
+    }
+    .gift-pick img {
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
+    }
+    .gift-pick span {
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--text);
+    }
+    .gift-pick em {
+      font-style: normal;
+      font-size: 10px;
+      color: #fbbf24;
+      font-weight: 700;
+    }
+
+    .media-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 9px;
+      margin-bottom: 10px;
+    }
+    .media-name {
+      flex: 1;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--cyan);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .media-name.empty { color: var(--muted); }
+
+    /* SINGLE COLUMN TABS */
+    .page-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 26px 40px;
+    }
+    .page-inner {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 340px;
+      overflow-y: auto;
+    }
+    .log-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .log-item.matched { border-left: 3px solid var(--green); }
+    .log-item.unmatched { border-left: 3px solid #475569; opacity: 0.78; }
+
+    #toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: #1e293b;
+      border: 1px solid var(--accent);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 12px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.55);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 9999;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <div class="topbar">
+      <div class="brand">
+        <img id="brand-icon" alt="Logo" />
+        <div>
+          <div class="brand-title">TikGift Overlay Studio</div>
+          <div class="brand-sub">EulerStream Canlı Oyun Üstü Menü</div>
+        </div>
+      </div>
+
+      <div class="live-bar">
+        <span style="color:var(--muted);font-weight:800;">@</span>
+        <input id="streamer-input" type="text" placeholder="TikTok yayıncı kullanıcı adı..." />
+        <span id="euler-status-pill" class="status-pill"><span class="dot"></span><span id="euler-status-short">Bağlı Değil</span></span>
+        <button id="connect-btn" class="btn btn-primary btn-sm" type="button">Bağlan</button>
+      </div>
+
+      <div class="quick-actions">
+        <button id="edit-mode-btn" class="btn" type="button">Konumları Düzenle (F8)</button>
+        <button id="overlay-vis-btn" class="btn btn-cyan" type="button">Overlay: Açık (F9)</button>
+        <button id="stop-media-btn" class="btn btn-danger" type="button">Sustur (F10)</button>
+      </div>
+    </div>
+
+    <!-- TABS BAR -->
+    <div class="tabs-bar">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="gifts" type="button">Hediye Menüsü &amp; Uyarılar</button>
+        <button class="tab-btn" data-tab="settings" type="button">Video Penceresi &amp; Genel Ayarlar</button>
+        <button class="tab-btn" data-tab="euler" type="button">Euler Bağlantı &amp; Canlı Akış</button>
+      </div>
+      <div class="shortcuts-hint">
+        Kısayollar: <kbd>F8</kbd> Sürükle-Bırak &nbsp; <kbd>F9</kbd> Gizle/Göster &nbsp; <kbd>F10</kbd> Ses/Video Durdur
+      </div>
+    </div>
+
+    <!-- TAB 1: GIFTS -->
+    <div id="tab-gifts" class="tab-panel active">
+      <div class="sidebar">
+        <div class="sidebar-head">
+          <div class="sidebar-actions">
+            <button id="add-slot-btn" class="btn btn-primary" type="button">+ Yeni Hediye</button>
+            <button id="load-preset-btn" class="btn" type="button">Minecraft Şablonu</button>
+          </div>
+          <input id="slot-search" type="text" placeholder="Hediye veya görev ara..." style="background:var(--bg);border:1px solid var(--border);border-radius:8px;color:#fff;padding:7px 10px;outline:none;" />
+        </div>
+        <div id="slot-list" class="slot-list"></div>
+      </div>
+
+      <div class="editor-pane" id="editor-pane">
+        <div class="empty-state" id="editor-empty">
+          <strong style="font-size:16px;color:#fff;">Düzenlemek için soldan bir hediye seçin</strong>
+          <span>veya "+ Yeni Hediye" butonuyla oyunun üzerine yeni bir hediye ekleyin.</span>
+        </div>
+
+        <div id="editor-content" style="display:none;">
+          <div class="editor-header">
+            <div class="editor-header-left">
+              <img id="ed-preview-icon" class="editor-preview-icon" alt="" />
+              <div>
+                <div style="font-size:16px;font-weight:800;" id="ed-header-title">Hediye Ayarları</div>
+                <div style="font-size:12px;color:var(--muted);" id="ed-header-sub">TikTok hediyesi seçin, görevini, sesini ve videosunu belirleyin.</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button id="ed-test-full-btn" class="btn btn-green" type="button">▶ Canlı Test Et (Overlay + Ses + Video)</button>
+              <button id="ed-dup-btn" class="btn" type="button">Kopyala</button>
+              <button id="ed-del-btn" class="btn btn-danger" type="button">Sil</button>
+            </div>
+          </div>
+
+          <!-- 1. GIFT SELECTION -->
+          <div class="section-card">
+            <div class="section-title">
+              <span>1. Hangi Hediye Olacak? (35 Hazır İkon + Özel İkon)</span>
+              <div style="display:flex;gap:6px;">
+                <button id="ed-pick-custom-icon" class="btn btn-sm btn-cyan" type="button">Özel İkon Yükle</button>
+                <button id="ed-clear-custom-icon" class="btn btn-sm" type="button" style="display:none;">Varsayılan İkona Dön</button>
+              </div>
+            </div>
+            <div id="gift-picker-grid" class="gift-grid"></div>
+            <div class="grid-2" style="margin-top:10px;">
+              <div class="field">
+                <label>Özel TikTok Hediye Adı Eşleştirme (Opsiyonel — virgülle birden fazla)</label>
+                <input id="ed-custom-gift-name" type="text" placeholder="Örn: Boxing Gloves, Giraffe, Sports Car" />
+              </div>
+              <div class="field">
+                <label>Durum</label>
+                <label class="check-row" style="margin-top:8px;">
+                  <input id="ed-enabled" type="checkbox" /> Bu hediye ekranda ve canlı yayında aktif olsun
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. TEXT, PURPOSE & POSITION -->
+          <div class="section-card">
+            <div class="section-title">
+              <span>2. İsim, Ne İşe Yaradığı &amp; Görünüm</span>
+              <button id="ed-drag-shortcut" class="btn btn-sm btn-primary" type="button">Oyunun Üstünde Sürükle (F8)</button>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>Ekranda Görünecek Görev / İsim (Enter ile alt satıra geçebilirsiniz)</label>
+                <textarea id="ed-title" placeholder="Örn:&#10;50X&#10;KUM"></textarea>
+              </div>
+              <div class="field">
+                <label>Hediyenin Ne İşe Yaradığı (Açıklama / Alt Not)</label>
+                <textarea id="ed-desc" placeholder="Örn: İzleyici bu hediyeyi atınca oyunda 50 blok kum düşer"></textarea>
+                <label class="check-row">
+                  <input id="ed-show-desc" type="checkbox" /> Bu açıklamayı hediyenin altında ekranda da göster
+                </label>
+              </div>
+            </div>
+
+            <div class="grid-4" style="margin-top:12px;">
+              <div class="field">
+                <label>İkon Boyutu <span id="lbl-icon-size">64px</span></label>
+                <input id="ed-icon-size" type="range" min="28" max="160" step="2" />
+              </div>
+              <div class="field">
+                <label>Yazı Boyutu <span id="lbl-font-size">20px</span></label>
+                <input id="ed-font-size" type="range" min="10" max="54" step="1" />
+              </div>
+              <div class="field">
+                <label>Kontur Kalınlığı <span id="lbl-stroke-w">4px</span></label>
+                <input id="ed-stroke-w" type="range" min="0" max="10" step="1" />
+              </div>
+              <div class="field">
+                <label>Hediye Gelince Animasyon</label>
+                <select id="ed-animation">
+                  <option value="bounce">Zıplama (Bounce)</option>
+                  <option value="glow">Parlama (Glow)</option>
+                  <option value="shake">Sallanma (Shake)</option>
+                  <option value="pop">Büyüme (Pop)</option>
+                  <option value="none">Animasyon Yok</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-4" style="margin-top:12px;">
+              <div class="field">
+                <label>Yazı Rengi</label>
+                <input id="ed-text-color" type="color" />
+              </div>
+              <div class="field">
+                <label>Dış Hat (Kontur) Rengi</label>
+                <input id="ed-stroke-color" type="color" />
+              </div>
+              <div class="field">
+                <label>Arka Plan Stili</label>
+                <select id="ed-card-style">
+                  <option value="none">Tam Şeffaf (Sadece İkon + Yazı)</option>
+                  <option value="pill">Koyu Yarı Saydam Kart</option>
+                  <option value="glass">Cam Efektli Kart</option>
+                  <option value="neon">Neon Çerçeveli Kart</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Konum X% / Y%</label>
+                <div style="display:flex;gap:6px;">
+                  <input id="ed-x" type="number" min="1" max="99" step="0.5" title="Yatay %" />
+                  <input id="ed-y" type="number" min="1" max="99" step="0.5" title="Dikey %" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. SOUND -->
+          <div class="section-card">
+            <div class="section-title">
+              <span>3. Hediye Gelince Çalacak Ses</span>
+              <small>MP3, WAV, OGG, M4A desteklenir</small>
+            </div>
+            <div class="media-row">
+              <span id="ed-sound-name" class="media-name empty">Ses dosyası seçilmedi</span>
+              <button id="ed-pick-sound" class="btn btn-sm btn-cyan" type="button">Ses Seç</button>
+              <button id="ed-test-sound" class="btn btn-sm btn-green" type="button">▶ Çal</button>
+              <button id="ed-clear-sound" class="btn btn-sm btn-danger" type="button">Kaldır</button>
+            </div>
+            <div class="field" style="max-width:320px;">
+              <label>Ses Seviyesi <span id="lbl-sound-vol">85%</span></label>
+              <input id="ed-sound-vol" type="range" min="0" max="100" step="1" />
+            </div>
+          </div>
+
+          <!-- 4. VIDEO -->
+          <div class="section-card">
+            <div class="section-title">
+              <span>4. Hediye Gelince Küçük Pencerede Oynayacak Video</span>
+              <small>MP4, WEBM, MOV desteklenir</small>
+            </div>
+            <div class="media-row">
+              <span id="ed-video-name" class="media-name empty">Video dosyası seçilmedi</span>
+              <button id="ed-pick-video" class="btn btn-sm btn-cyan" type="button">Video Seç</button>
+              <button id="ed-test-video" class="btn btn-sm btn-green" type="button">▶ Oynat</button>
+              <button id="ed-clear-video" class="btn btn-sm btn-danger" type="button">Kaldır</button>
+            </div>
+
+            <div class="grid-3">
+              <div class="field">
+                <label>Video Ses Seviyesi <span id="lbl-video-vol">85%</span></label>
+                <input id="ed-video-vol" type="range" min="0" max="100" step="1" />
+              </div>
+              <div class="field">
+                <label>Maks. Oynatma Süresi (sn — 0 = tam video)</label>
+                <input id="ed-video-maxsec" type="number" min="0" max="300" step="1" />
+              </div>
+              <div class="field">
+                <label>Gönderen Şeridi</label>
+                <label class="check-row" style="margin-top:8px;">
+                  <input id="ed-video-banner" type="checkbox" /> Videoda @gönderen ve görevi göster
+                </label>
+              </div>
+            </div>
+
+            <label class="check-row" style="margin-top:12px;">
+              <input id="ed-custom-vbox" type="checkbox" /> Bu hediye için özel video penceresi konumu/boyutu kullan
+            </label>
+
+            <div id="ed-custom-vbox-fields" class="grid-4" style="margin-top:10px;display:none;">
+              <div class="field"><label>X Konum (%)</label><input id="ed-vx" type="number" min="5" max="95" /></div>
+              <div class="field"><label>Y Konum (%)</label><input id="ed-vy" type="number" min="5" max="95" /></div>
+              <div class="field"><label>Genişlik (px)</label><input id="ed-vw" type="number" min="160" max="1200" /></div>
+              <div class="field"><label>Yükseklik (px)</label><input id="ed-vh" type="number" min="100" max="900" /></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: VIDEO BOX & GENERAL SETTINGS -->
+    <div id="tab-settings" class="tab-panel">
+      <div class="page-scroll">
+        <div class="page-inner">
+          <div class="section-card">
+            <div class="section-title">
+              <span>Küçük Video Penceresi Varsayılan Ayarları</span>
+              <button id="settings-drag-btn" class="btn btn-sm btn-primary" type="button">Ekranda Sürükle &amp; Boyutlandır (F8)</button>
+            </div>
+            <div class="grid-4">
+              <div class="field"><label>Konum X (%)</label><input id="vb-x" type="number" min="5" max="95" step="0.5" /></div>
+              <div class="field"><label>Konum Y (%)</label><input id="vb-y" type="number" min="5" max="95" step="0.5" /></div>
+              <div class="field"><label>Genişlik (px)</label><input id="vb-w" type="number" min="160" max="1280" step="10" /></div>
+              <div class="field"><label>Yükseklik (px)</label><input id="vb-h" type="number" min="100" max="720" step="10" /></div>
+            </div>
+            <div class="grid-4" style="margin-top:12px;">
+              <div class="field"><label>Köşe Yumuşatma (px)</label><input id="vb-radius" type="number" min="0" max="60" /></div>
+              <div class="field"><label>Çerçeve Rengi</label><input id="vb-border-color" type="color" /></div>
+              <div class="field"><label>Çerçeve Kalınlığı (px)</label><input id="vb-border-w" type="number" min="0" max="12" /></div>
+              <div class="field">
+                <label>Üst Üste Video Gelirse</label>
+                <select id="vb-queue-mode">
+                  <option value="queue">Kuyruğa Al (Sırayla Oynat)</option>
+                  <option value="override">Öncekini Kes, Yeniyi Oynat</option>
+                </select>
+              </div>
+            </div>
+            <label class="check-row" style="margin-top:10px;">
+              <input id="vb-show-banner" type="checkbox" /> Video altında gönderen (@kullanıcı) ve görev şeridini göster
+            </label>
+          </div>
+
+          <div class="section-card">
+            <div class="section-title"><span>Ekran, Font ve Genel Ölçek</span></div>
+            <div class="grid-3">
+              <div class="field">
+                <label>Overlay Hangi Monitörde Gösterilsin?</label>
+                <select id="set-display"></select>
+              </div>
+              <div class="field">
+                <label>Yazı Tipi (Font)</label>
+                <select id="set-font">
+                  <option value='Impact, "Arial Black", sans-serif'>Impact / Kalın Oyun Fontu (Önerilen)</option>
+                  <option value='"Arial Black", "Segoe UI", sans-serif'>Arial Black</option>
+                  <option value='"Segoe UI", system-ui, sans-serif'>Segoe UI Modern</option>
+                  <option value='"Comic Sans MS", cursive, sans-serif'>Comic / Eğlenceli</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Genel Boyut Ölçeği <span id="lbl-global-scale">100%</span></label>
+                <input id="set-global-scale" type="range" min="50" max="160" step="5" />
+              </div>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-title">
+              <span>OBS Studio / TikTok LIVE Studio Tarayıcı Kaynağı (Bonus)</span>
+              <small>İsterseniz oyunu yakalamadan doğrudan yayın programına şeffaf link olarak ekleyin</small>
+            </div>
+            <div class="media-row" style="margin-bottom:0;">
+              <span id="overlay-url-text" class="media-name">http://127.0.0.1:47890/overlay</span>
+              <button id="copy-url-btn" class="btn btn-sm btn-cyan" type="button">Linki Kopyala</button>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-title"><span>Yedekleme (İçe / Dışa Aktar)</span></div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button id="export-btn" class="btn" type="button">Ayarları JSON Olarak Kaydet</button>
+              <button id="import-btn" class="btn" type="button">JSON Yedeği Yükle</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: EULER & LIVE LOG -->
+    <div id="tab-euler" class="tab-panel">
+      <div class="page-scroll">
+        <div class="page-inner">
+          <div class="section-card">
+            <div class="section-title">
+              <span>EulerStream API Anahtarı &amp; Bağlantı Ayarları</span>
+              <span id="euler-detail-msg" style="font-size:12px;color:var(--cyan);">Hazır</span>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>Euler API Anahtarı (Repodaki anahtarınız varsayılan olarak eklidir)</label>
+                <div style="display:flex;gap:6px;">
+                  <input id="euler-key-input" type="password" />
+                  <button id="toggle-key-vis" class="btn btn-sm" type="button">Göster</button>
+                  <button id="reset-key-btn" class="btn btn-sm" type="button">Varsayılan</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Bağlantı Davranışı</label>
+                <label class="check-row" style="margin-top:8px;">
+                  <input id="euler-autoreconnect" type="checkbox" /> Bağlantı koparsa 5 sn sonra otomatik yeniden bağlan
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-title"><span>Canlı Hediye Simülatörü (Yayın Açmadan Test Et)</span></div>
+            <div class="grid-4">
+              <div class="field"><label>Gönderen Kullanıcı</label><input id="sim-sender" type="text" value="kerem_live" /></div>
+              <div class="field"><label>TikTok Hediye Adı</label><input id="sim-gift" type="text" value="Rose" placeholder="Rose, Turkish Tea, Galaxy..." /></div>
+              <div class="field"><label>Adet (Kombo)</label><input id="sim-count" type="number" min="1" value="1" /></div>
+              <div class="field" style="justify-content:flex-end;">
+                <button id="sim-send-btn" class="btn btn-green" type="button" style="height:36px;">Simüle Et</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-title">
+              <span>Gelen Canlı Hediye Akışı</span>
+              <small>Yeşil çizgi = Menüdeki bir slota eşleşti ve tetiklendi</small>
+            </div>
+            <div id="gift-log-list" class="log-list">
+              <div style="color:var(--muted);text-align:center;padding:24px;">Henüz hediye gelmedi. Canlı yayına bağlanın veya yukarıdan test hediyesi gönderin.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    let state = {
+      config: null,
+      catalog: [],
+      fixedEulerKey: '',
+      eulerStatus: { mode: 'disconnected', message: 'Bağlı değil' },
+      editMode: false,
+      serverPort: 47890,
+      overlayUrl: 'http://127.0.0.1:47890/overlay',
+      displays: [],
+      giftLogs: []
+    };
+    let selectedSlotId = null;
+    let saveTimer = null;
+
+    function baseUrl() {
+      return `http://127.0.0.1:${state.serverPort}`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function getSlotIconUrl(slot) {
+      if (slot.customIconFile) return `${baseUrl()}/media/${encodeURIComponent(slot.customIconFile)}`;
+      const cat = state.catalog.find(g => g.id === slot.giftId);
+      return `${baseUrl()}/assets/gifts/${encodeURIComponent(cat ? cat.file : 'rose.webp')}`;
+    }
+
+    function getSelectedSlot() {
+      if (!state.config || !selectedSlotId) return null;
+      return (state.config.slots || []).find(s => s.id === selectedSlotId) || null;
+    }
+
+    function scheduleSave() {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        window.tikgift.saveConfig(state.config);
+      }, 120);
+    }
+
+    function saveNow() {
+      clearTimeout(saveTimer);
+      return window.tikgift.saveConfig(state.config);
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+
+    function renderEulerUI() {
+      const st = state.eulerStatus || { mode: 'disconnected', message: '' };
+      const pill = document.getElementById('euler-status-pill');
+      const shortEl = document.getElementById('euler-status-short');
+      const btn = document.getElementById('connect-btn');
+      const detail = document.getElementById('euler-detail-msg');
+
+      pill.className = 'status-pill ' + (st.mode || '');
+      if (st.mode === 'connected') {
+        shortEl.textContent = 'Canlı Bağlı';
+        btn.textContent = 'Kes';
+      } else if (st.mode === 'connecting') {
+        shortEl.textContent = 'Bağlanıyor...';
+        btn.textContent = 'İptal';
+      } else if (st.mode === 'error') {
+        shortEl.textContent = 'Hata';
+        btn.textContent = 'Bağlan';
+      } else {
+        shortEl.textContent = 'Bağlı Değil';
+        btn.textContent = 'Bağlan';
+      }
+      detail.textContent = st.message || '';
+    }
+
+    function renderTopControls() {
+      const editBtn = document.getElementById('edit-mode-btn');
+      editBtn.classList.toggle('active-toggle', state.editMode);
+      editBtn.textContent = state.editMode ? 'Düzenlemeyi Kilitle (F8)' : 'Konumları Düzenle (F8)';
+
+      const visBtn = document.getElementById('overlay-vis-btn');
+      const vis = state.config && state.config.overlayVisible !== false;
+      visBtn.textContent = vis ? 'Overlay: Açık (F9)' : 'Overlay: Gizli (F9)';
+      visBtn.className = vis ? 'btn btn-cyan' : 'btn';
+    }
+
+    function renderSlotList() {
+      const listEl = document.getElementById('slot-list');
+      const q = (document.getElementById('slot-search').value || '').trim().toLowerCase();
+      listEl.innerHTML = '';
+
+      const slots = (state.config && state.config.slots) || [];
+      const filtered = slots.filter(s => {
+        if (!q) return true;
+        const cat = state.catalog.find(g => g.id === s.giftId);
+        const hay = `${s.title || ''} ${s.description || ''} ${s.customGiftName || ''} ${cat ? cat.tr + ' ' + cat.name : ''}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = '<div style="color:var(--muted);text-align:center;padding:24px;">Eşleşen hediye yok.</div>';
+        return;
+      }
+
+      for (const slot of filtered) {
+        const cat = state.catalog.find(g => g.id === slot.giftId);
+        const card = document.createElement('div');
+        card.className = 'slot-card' + (slot.id === selectedSlotId ? ' selected' : '') + (slot.enabled === false ? ' disabled-slot' : '');
+
+        const img = document.createElement('img');
+        img.src = getSlotIconUrl(slot);
+        card.appendChild(img);
+
+        const info = document.createElement('div');
+        info.className = 'slot-info';
+        const titleStr = (slot.title || '(İsimsiz)').replace(/\n/g, ' ');
+        info.innerHTML = `
+          <div class="slot-title-line">${escapeHtml(titleStr)}</div>
+          <div class="slot-meta">
+            <span>${escapeHtml(slot.customGiftName || (cat ? cat.tr : slot.giftId))}</span>
+            ${slot.soundFile ? '<span class="badge audio">Ses</span>' : ''}
+            ${slot.videoFile ? '<span class="badge video">Video</span>' : ''}
+          </div>
+        `;
+        card.appendChild(info);
+
+        const btns = document.createElement('div');
+        btns.className = 'slot-card-btns';
+
+        const testBtn = document.createElement('button');
+        testBtn.className = 'icon-btn';
+        testBtn.title = 'Hızlı Test Et';
+        testBtn.textContent = '▶';
+        testBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          window.tikgift.testSlot({ slotId: slot.id, sender: 'TestIzleyici', count: 1 });
+        });
+
+        const eyeBtn = document.createElement('button');
+        eyeBtn.className = 'icon-btn';
+        eyeBtn.title = slot.enabled === false ? 'Göster' : 'Gizle';
+        eyeBtn.textContent = slot.enabled === false ? '✕' : '●';
+        eyeBtn.style.color = slot.enabled === false ? '#64748b' : '#34d399';
+        eyeBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          slot.enabled = slot.enabled === false ? true : false;
+          renderSlotList();
+          if (selectedSlotId === slot.id) renderEditor();
+          saveNow();
+        });
+
+        btns.appendChild(testBtn);
+        btns.appendChild(eyeBtn);
+        card.appendChild(btns);
+
+        card.addEventListener('click', () => {
+          selectedSlotId = slot.id;
+          renderSlotList();
+          renderEditor();
+        });
+
+        listEl.appendChild(card);
+      }
+    }
+
+    function renderGiftPickerGrid(currentGiftId) {
+      const grid = document.getElementById('gift-picker-grid');
+      grid.innerHTML = '';
+      for (const g of state.catalog) {
+        const item = document.createElement('div');
+        item.className = 'gift-pick' + (g.id === currentGiftId ? ' active' : '');
+        item.innerHTML = `
+          <img src="${baseUrl()}/assets/gifts/${encodeURIComponent(g.file)}" alt="${escapeHtml(g.tr)}" />
+          <span>${escapeHtml(g.tr)}</span>
+          <em>${g.coins} J</em>
+        `;
+        item.addEventListener('click', () => {
+          const slot = getSelectedSlot();
+          if (!slot) return;
+          slot.giftId = g.id;
+          renderGiftPickerGrid(g.id);
+          renderSlotList();
+          renderEditorHeader(slot);
+          saveNow();
+        });
+        grid.appendChild(item);
+      }
+    }
+
+    function renderEditorHeader(slot) {
+      const cat = state.catalog.find(g => g.id === slot.giftId);
+      document.getElementById('ed-preview-icon').src = getSlotIconUrl(slot);
+      document.getElementById('ed-header-title').textContent = (slot.title || 'İsimsiz Slot').replace(/\n/g, ' ');
+      document.getElementById('ed-header-sub').textContent = `Bağlı Hediye: ${slot.customGiftName || (cat ? `${cat.tr} (${cat.name} • ${cat.coins} Jeton)` : slot.giftId)}`;
+      document.getElementById('ed-clear-custom-icon').style.display = slot.customIconFile ? 'inline-flex' : 'none';
+    }
+
+    function renderEditor() {
+      const slot = getSelectedSlot();
+      const emptyEl = document.getElementById('editor-empty');
+      const contentEl = document.getElementById('editor-content');
+
+      if (!slot) {
+        emptyEl.style.display = 'flex';
+        contentEl.style.display = 'none';
+        return;
+      }
+
+      emptyEl.style.display = 'none';
+      contentEl.style.display = 'block';
+
+      renderEditorHeader(slot);
+      renderGiftPickerGrid(slot.giftId);
+
+      document.getElementById('ed-custom-gift-name').value = slot.customGiftName || '';
+      document.getElementById('ed-enabled').checked = slot.enabled !== false;
+      document.getElementById('ed-title').value = slot.title || '';
+      document.getElementById('ed-desc').value = slot.description || '';
+      document.getElementById('ed-show-desc').checked = Boolean(slot.showDescription);
+
+      document.getElementById('ed-icon-size').value = slot.iconSize || 64;
+      document.getElementById('lbl-icon-size').textContent = `${slot.iconSize || 64}px`;
+
+      document.getElementById('ed-font-size').value = slot.fontSize || 20;
+      document.getElementById('lbl-font-size').textContent = `${slot.fontSize || 20}px`;
+
+      document.getElementById('ed-stroke-w').value = slot.strokeWidth ?? 4;
+      document.getElementById('lbl-stroke-w').textContent = `${slot.strokeWidth ?? 4}px`;
+
+      document.getElementById('ed-animation').value = slot.animation || 'bounce';
+      document.getElementById('ed-text-color').value = slot.textColor || '#FFFFFF';
+      document.getElementById('ed-stroke-color').value = slot.strokeColor || '#000000';
+      document.getElementById('ed-card-style').value = slot.cardStyle || 'none';
+      document.getElementById('ed-x').value = slot.x ?? 50;
+      document.getElementById('ed-y').value = slot.y ?? 50;
+
+      const soundNameEl = document.getElementById('ed-sound-name');
+      soundNameEl.textContent = slot.soundName || (slot.soundFile ? slot.soundFile : 'Ses dosyası seçilmedi');
+      soundNameEl.classList.toggle('empty', !slot.soundFile);
+      const sVol = Math.round((slot.soundVolume ?? 0.85) * 100);
+      document.getElementById('ed-sound-vol').value = sVol;
+      document.getElementById('lbl-sound-vol').textContent = `${sVol}%`;
+
+      const videoNameEl = document.getElementById('ed-video-name');
+      videoNameEl.textContent = slot.videoName || (slot.videoFile ? slot.videoFile : 'Video dosyası seçilmedi');
+      videoNameEl.classList.toggle('empty', !slot.videoFile);
+      const vVol = Math.round((slot.videoVolume ?? 0.85) * 100);
+      document.getElementById('ed-video-vol').value = vVol;
+      document.getElementById('lbl-video-vol').textContent = `${vVol}%`;
+      document.getElementById('ed-video-maxsec').value = slot.videoMaxSec ?? 0;
+      document.getElementById('ed-video-banner').checked = slot.showSenderBanner !== false;
+
+      document.getElementById('ed-custom-vbox').checked = Boolean(slot.useCustomVideoBox);
+      document.getElementById('ed-custom-vbox-fields').style.display = slot.useCustomVideoBox ? 'grid' : 'none';
+      document.getElementById('ed-vx').value = slot.videoX ?? 50;
+      document.getElementById('ed-vy').value = slot.videoY ?? 50;
+      document.getElementById('ed-vw').value = slot.videoWidth ?? 360;
+      document.getElementById('ed-vh').value = slot.videoHeight ?? 220;
+    }
+
+    function renderSettings() {
+      const c = state.config;
+      if (!c) return;
+      const vb = c.videoBox || {};
+      document.getElementById('vb-x').value = vb.x ?? 50;
+      document.getElementById('vb-y').value = vb.y ?? 74;
+      document.getElementById('vb-w').value = vb.width ?? 360;
+      document.getElementById('vb-h').value = vb.height ?? 220;
+      document.getElementById('vb-radius').value = vb.borderRadius ?? 16;
+      document.getElementById('vb-border-color').value = vb.borderColor || '#FF2D55';
+      document.getElementById('vb-border-w').value = vb.borderWidth ?? 3;
+      document.getElementById('vb-queue-mode').value = vb.queueMode || 'queue';
+      document.getElementById('vb-show-banner').checked = vb.showBanner !== false;
+
+      const dispSel = document.getElementById('set-display');
+      dispSel.innerHTML = '';
+      for (const d of state.displays) {
+        const opt = document.createElement('option');
+        opt.value = String(d.id);
+        opt.textContent = d.label;
+        if (c.displayId === d.id || (c.displayId == null && d.label.includes('Ana'))) opt.selected = true;
+        dispSel.appendChild(opt);
+      }
+
+      document.getElementById('set-font').value = c.fontFamily || 'Impact, "Arial Black", sans-serif';
+      const sc = Math.round((c.globalScale || 1) * 100);
+      document.getElementById('set-global-scale').value = sc;
+      document.getElementById('lbl-global-scale').textContent = `${sc}%`;
+
+      document.getElementById('overlay-url-text').textContent = state.overlayUrl;
+      document.getElementById('streamer-input').value = c.streamerUsername || '';
+      document.getElementById('euler-key-input').value = c.eulerApiKey || state.fixedEulerKey;
+      document.getElementById('euler-autoreconnect').checked = c.autoReconnect !== false;
+    }
+
+    function renderGiftLogs() {
+      const list = document.getElementById('gift-log-list');
+      if (!state.giftLogs || !state.giftLogs.length) {
+        list.innerHTML = '<div style="color:var(--muted);text-align:center;padding:24px;">Henüz hediye gelmedi. Canlı yayına bağlanın veya yukarıdan test hediyesi gönderin.</div>';
+        return;
+      }
+      list.innerHTML = '';
+      for (const item of state.giftLogs) {
+        const row = document.createElement('div');
+        row.className = 'log-item ' + (item.matchedTitle ? 'matched' : 'unmatched');
+        row.innerHTML = `
+          <div>
+            <strong style="color:#38bdf8;">@${escapeHtml(item.sender)}</strong>
+            <span> • ${escapeHtml(item.giftName)} x${item.count}</span>
+            ${item.diamonds ? `<span style="color:#fbbf24;"> (${item.diamonds}J)</span>` : ''}
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            ${item.matchedTitle ? `<span class="badge" style="background:rgba(16,185,129,0.2);color:#34d399;">Tetiklendi: ${escapeHtml(item.matchedTitle)}</span>` : '<span class="badge">Menüde Yok</span>'}
+            <span style="color:var(--muted);font-size:11px;">${escapeHtml(item.time)}</span>
+          </div>
+        `;
+        list.appendChild(row);
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ==================== EVENT WIRING ====================
+
+    function bindEvents() {
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+        });
+      });
+
+      // Top bar controls
+      document.getElementById('connect-btn').addEventListener('click', () => {
+        if (state.eulerStatus.mode === 'connected' || state.eulerStatus.mode === 'connecting') {
+          window.tikgift.disconnectEuler();
+        } else {
+          const username = document.getElementById('streamer-input').value.trim();
+          const apiKey = document.getElementById('euler-key-input').value.trim() || state.fixedEulerKey;
+          window.tikgift.connectEuler({ username, apiKey });
+        }
+      });
+
+      document.getElementById('streamer-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') document.getElementById('connect-btn').click();
+      });
+
+      document.getElementById('edit-mode-btn').addEventListener('click', () => window.tikgift.toggleEditMode());
+      document.getElementById('ed-drag-shortcut').addEventListener('click', () => window.tikgift.toggleEditMode(true));
+      document.getElementById('settings-drag-btn').addEventListener('click', () => window.tikgift.toggleEditMode(true));
+      document.getElementById('overlay-vis-btn').addEventListener('click', () => window.tikgift.toggleOverlayVisible());
+      document.getElementById('stop-media-btn').addEventListener('click', () => {
+        window.tikgift.stopAllMedia();
+        showToast('Tüm ses ve videolar durduruldu.');
+      });
+
+      // Sidebar actions
+      document.getElementById('slot-search').addEventListener('input', renderSlotList);
+
+      document.getElementById('add-slot-btn').addEventListener('click', () => {
+        const newSlot = {
+          id: 'slot_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+          enabled: true,
+          giftId: 'rose',
+          customGiftName: '',
+          customIconFile: '',
+          title: 'YENİ\nGÖREV',
+          description: '',
+          showDescription: false,
+          x: Math.round((20 + Math.random() * 60) * 10) / 10,
+          y: Math.round((25 + Math.random() * 50) * 10) / 10,
+          iconSize: 64,
+          fontSize: 20,
+          textColor: '#FFFFFF',
+          strokeColor: '#000000',
+          strokeWidth: 4,
+          cardStyle: 'none',
+          animation: 'bounce',
+          soundFile: '',
+          soundName: '',
+          soundVolume: 0.85,
+          videoFile: '',
+          videoName: '',
+          videoVolume: 0.85,
+          videoMaxSec: 0,
+          useCustomVideoBox: false,
+          videoX: 50,
+          videoY: 50,
+          videoWidth: 360,
+          videoHeight: 220,
+          showSenderBanner: true
+        };
+        state.config.slots.push(newSlot);
+        selectedSlotId = newSlot.id;
+        renderSlotList();
+        renderEditor();
+        saveNow();
+        showToast('Yeni hediye eklendi.');
+      });
+
+      document.getElementById('load-preset-btn').addEventListener('click', async () => {
+        if (!confirm('Mevcut hediye listesi örnek Minecraft şablonuyla değiştirilsin mi?')) return;
+        const cfg = await window.tikgift.loadPreset();
+        state.config = cfg;
+        selectedSlotId = cfg.slots[0] ? cfg.slots[0].id : null;
+        renderSlotList();
+        renderEditor();
+        showToast('Minecraft şablonu yüklendi.');
+      });
+
+      // Editor header actions
+      document.getElementById('ed-test-full-btn').addEventListener('click', () => {
+        const slot = getSelectedSlot();
+        if (!slot) return;
+        window.tikgift.testSlot({ slotId: slot.id, sender: 'TestIzleyici', count: 1 });
+        showToast('Hediye uyarısı overlay üzerinde tetiklendi!');
+      });
+
+      document.getElementById('ed-dup-btn').addEventListener('click', () => {
+        const slot = getSelectedSlot();
+        if (!slot) return;
+        const copy = JSON.parse(JSON.stringify(slot));
+        copy.id = 'slot_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        copy.x = Math.min(94, (Number(copy.x) || 50) + 6);
+        copy.y = Math.min(92, (Number(copy.y) || 50) + 6);
+        state.config.slots.push(copy);
+        selectedSlotId = copy.id;
+        renderSlotList();
+        renderEditor();
+        saveNow();
+        showToast('Hediye kopyalandı.');
+      });
+
+      document.getElementById('ed-del-btn').addEventListener('click', () => {
+        const slot = getSelectedSlot();
+        if (!slot) return;
+        state.config.slots = state.config.slots.filter(s => s.id !== slot.id);
+        selectedSlotId = state.config.slots[0] ? state.config.slots[0].id : null;
+        renderSlotList();
+        renderEditor();
+        saveNow();
+        showToast('Hediye silindi.');
+      });
+
+      // Custom icon
+      document.getElementById('ed-pick-custom-icon').addEventListener('click', async () => {
+        const slot = getSelectedSlot();
+        if (!slot) return;
+        const picked = await window.tikgift.pickMedia('icon');
+        if (!picked) return;
+        slot.customIconFile = picked.fileName;
+        renderSlotList();
+        renderEditorHeader(slot);
+        saveNow();
+        showToast('Özel ikon yüklendi.');
+      });
+
+      document.getElementById('ed-clear-custom-icon').addEventListener('click', () => {
+        const slot = getSelectedSlot();
+        if (!slot) return;
+        slot.customIconFile = '';
+        renderSlotList();
+        renderEditorHeader(slot);
+        saveNow();
+      });
+
+      // Editor live inputs
+      const bindSlotField = (id, prop, parseFn, afterFn) => {
+        const el = document.getElementById(id);
+        const evt = (el.type === 'checkbox' || el.tagName === 'SELECT') ? 'change' : 'input';
+        el.addEventListener(evt, () => {
+          const slot = getSelectedSlot();
+          if (!slot) return;
+          slot[prop] = parseFn ? parseFn(el) : el.value;
+          if (afterFn) afterFn(slot, el);
+          scheduleSave();
+        });
+      };
+
+      bindSlotField('ed-custom-gift-name', 'customGiftName', null, (s) => { renderEditorHeader(s); renderSlotList(); });
+      bindSlotField('ed-enabled', 'enabled', el => el.checked, () => renderSlotList());
+      bindSlotField('ed-title', 'title', null, (s) => { renderEditorHeader(s); renderSlotList(); });
+      bindSlotField('ed-desc', 'description');
+      bindSlotField('ed-show-desc', 'showDescription', el => el.checked);
+      bindSlotField('ed-icon-size', 'iconSize', el => Number(el.value), (s) => {
+        document.getElementById('lbl-icon-size').textContent = `${s.iconSize}px`;
+      });
+      bindSlotField('ed-font-size', 'fontSize', el => Number(el.value), (s) => {
+        document.getElementById('lbl-font-size').textContent = `${s.fontSize}px`;
+      });
+      bindSlotField('ed-stroke-w', 'strokeWidth', el => Number(el.value), (s) => {
+        document.getElementById('lbl-stroke-w').textContent = `${s.strokeWidth}px`;
+      });
+      bindSlotField('ed-animation', 'animation');
+      bindSlotField('ed-text-color', 'textColor');
+      bindSlotField('ed-stroke-color', 'strokeColor');
+      bindSlotField('ed-card-style', 'cardStyle');
+      bindSlotField('ed-x', 'x', el => Math.max(1, Math.min(99, Number(el.value) || 50)));
+      bindSlotField('ed-y', 'y', el => Math.max(1, Math.min(99, Number(el.value) || 50)));
+
+      // Sound controls
+      document.getElementById('ed-pick-sound').addEventListener('click', async () => {
+        const slot = getSelectedSlot();
+        if (!slot) return;
+        const picked = await window.tikgift.pickMedia('audio');
+        if (!picked) return;
+        slot.soundFile = picked.fileName;
+        slot.soundName = picked.originalName;
+        renderEditor();
+        renderSlotList();
+        saveNow();
+        showToast('Ses dosyası eklendi.');
+      });
+      document.getElementById('ed-test-sound').addEventListener('click', () => {
+        const slot = getSelectedSlot();
+        if (!slot || !slot.soundFile) return showToast('Önce bir ses dosyası seçin.');
+        window.tikgift.testMediaOnly({ kind: 'audio', slotId: slot.id });
+      });
+      document.getElementById('ed-clear-sound').addEventListener('click', () => {
+        const slot = getSelectedSlot();
+        if (!slot) return;
+        slot.soundFile = '';
+        slot.soundName = '';
+        renderEditor();
+        renderSlotList();
+        saveNow();
+      });
+      bindSlotField('ed-sound-vol', 'soundVolume', el => Number(el.value) / 100, (s) => {
+        document.getElementById('lbl-sound-vol').textContent = `${Math.round(s.soundVolume * 100)}%`;
+      });
+
+      // Video controls
+      document.getElementById('ed-pick-video').addEventListener('click', async () => {
+        const slot = getSelectedSlot();
+        if (!slot) return;
+        const picked = await window.tikgift.pickMedia('video');
+        if (!picked) return;
+        slot.videoFile = picked.fileName;
+        slot.videoName = picked.originalName;
+        renderEditor();
+        renderSlotList();
+        saveNow();
+        showToast('Video dosyası eklendi.');
+      });
+      document.getElementById('ed-test-video').addEventListener('click', () => {
+        const slot = getSelectedSlot();
+        if (!slot || !slot.videoFile) return showToast('Önce bir video dosyası seçin.');
+        window.tikgift.testMediaOnly({ kind: 'video', slotId: slot.id });
+      });
+      document.getElementById('ed-clear-video').addEventListener('click', () => {
+        const slot = getSelectedSlot();
+        if (!slot) return;
+        slot.videoFile = '';
+        slot.videoName = '';
+        renderEditor();
+        renderSlotList();
+        saveNow();
+      });
+      bindSlotField('ed-video-vol', 'videoVolume', el => Number(el.value) / 100, (s) => {
+        document.getElementById('lbl-video-vol').textContent = `${Math.round(s.videoVolume * 100)}%`;
+      });
+      bindSlotField('ed-video-maxsec', 'videoMaxSec', el => Math.max(0, Number(el.value) || 0));
+      bindSlotField('ed-video-banner', 'showSenderBanner', el => el.checked);
+      bindSlotField('ed-custom-vbox', 'useCustomVideoBox', el => el.checked, (s) => {
+        document.getElementById('ed-custom-vbox-fields').style.display = s.useCustomVideoBox ? 'grid' : 'none';
+      });
+      bindSlotField('ed-vx', 'videoX', el => Number(el.value) || 50);
+      bindSlotField('ed-vy', 'videoY', el => Number(el.value) || 50);
+      bindSlotField('ed-vw', 'videoWidth', el => Math.max(160, Number(el.value) || 360));
+      bindSlotField('ed-vh', 'videoHeight', el => Math.max(100, Number(el.value) || 220));
+
+      // General / VideoBox settings
+      const bindVb = (id, prop, fn) => {
+        const el = document.getElementById(id);
+        const evt = (el.type === 'checkbox' || el.tagName === 'SELECT') ? 'change' : 'input';
+        el.addEventListener(evt, () => {
+          state.config.videoBox[prop] = fn ? fn(el) : el.value;
+          scheduleSave();
+        });
+      };
+      bindVb('vb-x', 'x', el => Number(el.value) || 50);
+      bindVb('vb-y', 'y', el => Number(el.value) || 74);
+      bindVb('vb-w', 'width', el => Math.max(160, Number(el.value) || 360));
+      bindVb('vb-h', 'height', el => Math.max(100, Number(el.value) || 220));
+      bindVb('vb-radius', 'borderRadius', el => Math.max(0, Number(el.value) || 0));
+      bindVb('vb-border-color', 'borderColor');
+      bindVb('vb-border-w', 'borderWidth', el => Math.max(0, Number(el.value) || 0));
+      bindVb('vb-queue-mode', 'queueMode');
+      bindVb('vb-show-banner', 'showBanner', el => el.checked);
+
+      document.getElementById('set-display').addEventListener('change', (e) => {
+        state.config.displayId = Number(e.target.value);
+        saveNow();
+        showToast('Overlay monitörü güncellendi.');
+      });
+      document.getElementById('set-font').addEventListener('change', (e) => {
+        state.config.fontFamily = e.target.value;
+        saveNow();
+      });
+      document.getElementById('set-global-scale').addEventListener('input', (e) => {
+        const v = Number(e.target.value);
+        document.getElementById('lbl-global-scale').textContent = `${v}%`;
+        state.config.globalScale = v / 100;
+        scheduleSave();
+      });
+
+      document.getElementById('copy-url-btn').addEventListener('click', () => {
+        navigator.clipboard.writeText(state.overlayUrl);
+        showToast('OBS / TikTok LIVE Studio linki kopyalandı!');
+      });
+
+      document.getElementById('export-btn').addEventListener('click', async () => {
+        const res = await window.tikgift.exportConfig();
+        if (res && res.ok) showToast('Ayarlar başarıyla dışa aktarıldı.');
+      });
+      document.getElementById('import-btn').addEventListener('click', async () => {
+        const res = await window.tikgift.importConfig();
+        if (res && res.ok) {
+          state.config = res.config;
+          selectedSlotId = state.config.slots[0] ? state.config.slots[0].id : null;
+          renderSlotList();
+          renderEditor();
+          renderSettings();
+          showToast('Yedek dosyası yüklendi!');
+        } else if (res && res.error) {
+          showToast('Hata: ' + res.error);
+        }
+      });
+
+      // Euler tab controls
+      document.getElementById('toggle-key-vis').addEventListener('click', (e) => {
+        const inp = document.getElementById('euler-key-input');
+        const isPass = inp.type === 'password';
+        inp.type = isPass ? 'text' : 'password';
+        e.target.textContent = isPass ? 'Gizle' : 'Göster';
+      });
+      document.getElementById('reset-key-btn').addEventListener('click', () => {
+        state.config.eulerApiKey = state.fixedEulerKey;
+        document.getElementById('euler-key-input').value = state.fixedEulerKey;
+        saveNow();
+        showToast('Varsayılan Euler anahtarı geri yüklendi.');
+      });
+      document.getElementById('euler-key-input').addEventListener('input', (e) => {
+        state.config.eulerApiKey = e.target.value.trim();
+        scheduleSave();
+      });
+      document.getElementById('euler-autoreconnect').addEventListener('change', (e) => {
+        state.config.autoReconnect = e.target.checked;
+        saveNow();
+      });
+      document.getElementById('sim-send-btn').addEventListener('click', () => {
+        window.tikgift.simulateEulerGift({
+          sender: document.getElementById('sim-sender').value.trim() || 'kerem_live',
+          giftName: document.getElementById('sim-gift').value.trim() || 'Rose',
+          diamonds: 1,
+          count: Number(document.getElementById('sim-count').value) || 1
+        });
+        showToast('Test hediyesi gönderildi.');
+      });
+    }
+
+    // ==================== IPC LISTENERS ====================
+
+    window.tikgift.onEulerStatus((st) => {
+      state.eulerStatus = st;
+      renderEulerUI();
+    });
+
+    window.tikgift.onGiftLog((entry) => {
+      state.giftLogs.unshift(entry);
+      if (state.giftLogs.length > 80) state.giftLogs.pop();
+      renderGiftLogs();
+    });
+
+    window.tikgift.onConfigUpdated((cfg) => {
+      state.config = cfg;
+      renderTopControls();
+      renderSettings();
+      const slot = getSelectedSlot();
+      if (slot) {
+        document.getElementById('ed-x').value = slot.x;
+        document.getElementById('ed-y').value = slot.y;
+      }
+    });
+
+    window.tikgift.onEditModeChanged((val) => {
+      state.editMode = Boolean(val);
+      renderTopControls();
+    });
+
+    window.tikgift.onSlotSelectedFromOverlay((slotId) => {
+      selectedSlotId = slotId;
+      renderSlotList();
+      renderEditor();
+    });
+
+    // ==================== INIT ====================
+
+    async function init() {
+      const data = await window.tikgift.getInitialState();
+      state = { ...state, ...data };
+      document.getElementById('brand-icon').src = `${baseUrl()}/assets/icon.png`;
+
+      if (state.config && state.config.slots && state.config.slots.length) {
+        selectedSlotId = state.config.slots[0].id;
+      }
+
+      bindEvents();
+      renderTopControls();
+      renderEulerUI();
+      renderSettings();
+      renderSlotList();
+      renderEditor();
+      renderGiftLogs();
+    }
+
+    init();
+  </script>
+</body>
+</html>

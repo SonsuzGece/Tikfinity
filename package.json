@@ -1,0 +1,47 @@
+{
+  "name": "tikgift-overlay-studio",
+  "version": "1.0.0",
+  "description": "TikTok Canli Yayin Seffaf Oyun Ustu Hediye Overlay, Ses ve Video Uyari Studyosu (EulerStream)",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win portable --x64"
+  },
+  "author": "Kerem",
+  "license": "MIT",
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "electron": "^32.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.tikgiftoverlay.studio",
+    "productName": "TikGift Overlay Studio",
+    "asar": true,
+    "asarUnpack": [
+      "assets/**"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "artifactName": "TikGift-Overlay-Studio-Windows-x64.exe"
+    }
+  }
+}
