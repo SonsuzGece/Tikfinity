@@ -1,4 +1,4 @@
-name: ZIP Ayikla ve Windows EXE Derle
+name: ZIP Ayikla, Viral Sesleri Indir ve Windows EXE Derle
 
 on:
   push:
@@ -36,7 +36,6 @@ jobs:
           done
 
           rm -rf __MACOSX
-          # Workflow izin hatasini onlemek icin .github/workflows klasorunu koru
           git checkout -- .github/workflows 2>/dev/null || true
 
       - name: Ayiklanan Dosyalari Commit ve Push Et
@@ -48,7 +47,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "Commit edilecek yeni degisiklik yok."
           else
-            git commit -m "chore: zip ayiklandi ve kaynak kodlar guncellendi [skip ci]"
+            git commit -m "chore: v2.3 FINAL zip ayiklandi [skip ci]"
             git push
           fi
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
@@ -62,14 +61,6 @@ jobs:
         with:
           ref: ${{ needs.extract-zip.outputs.commit_sha }}
 
-      - name: package.json Kontrolu
-        shell: pwsh
-        run: |
-          if (-not (Test-Path "package.json")) {
-            Write-Error "package.json bulunamadi! Lutfen kaynak ZIP dosyasini ana dizine yukleyin."
-            exit 1
-          }
-
       - name: Node.js 20 Kur
         uses: actions/setup-node@v4
         with:
@@ -77,6 +68,9 @@ jobs:
 
       - name: Bagimliliklari Yukle
         run: npm install --no-audit --no-fund
+
+      - name: 34 Viral Sesi Indir ve Pakete Gom
+        run: npm run fetch-sounds
 
       - name: Windows Tasinabilir EXE Derle
         env:
@@ -86,7 +80,7 @@ jobs:
       - name: EXE Dosyasini Artifact Olarak Yukle
         uses: actions/upload-artifact@v4
         with:
-          name: TikGift-Overlay-Studio-Windows-x64
+          name: TikGift-Overlay-Studio-v2.3.0-Windows-x64
           path: dist/*.exe
           if-no-files-found: error
 
@@ -98,6 +92,6 @@ jobs:
         run: |
           $exe = Get-ChildItem -Path "dist\*.exe" | Select-Object -First 1
           if ($exe) {
-            $tag = "v1.0.$($env:GITHUB_RUN_NUMBER)"
-            gh release create $tag $exe.FullName --title "TikGift Overlay Studio $tag" --notes "Otomatik derlenen Windows x64 tasinabilir (portable) surum."
+            $tag = "v2.3.$($env:GITHUB_RUN_NUMBER)"
+            gh release create $tag $exe.FullName --title "TikGift Overlay Studio $tag (FINAL)" --notes "v2.3 FINAL: F8 cop kutusu/sol-tik yazi/sag-tik surukle/boyutlandirma, sablon kaydetme, 34 viral ses + meme GIF kutuphanesi, sifreli parcali Euler anahtari."
           }
