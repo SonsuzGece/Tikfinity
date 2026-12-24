@@ -1,6 +1,6 @@
 {
   "name": "tikgift-overlay-studio",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "TikTok Canli Yayin Seffaf Oyun Ustu Hediye Overlay, Sablon Yoneticisi, Meme Ses ve GIF Studyosu (EulerStream)",
   "main": "src/main.js",
   "scripts": {
@@ -42,7 +42,7 @@
         }
       ],
       "icon": "assets/icon.ico",
-      "artifactName": "TikGift-Overlay-Studio-Windows-x64.exe"
+      "artifactName": "TikGift-Overlay-Studio-v${version}-Windows-x64.exe"
     }
   }
 }

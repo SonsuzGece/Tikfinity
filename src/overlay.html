@@ -488,9 +488,12 @@
       <span style="color:#94a3b8;">Enter: Kaydet • Shift+Enter: Satır</span>
     </div>
     <textarea id="ie-textarea"></textarea>
-    <div id="inline-editor-actions">
-      <button id="ie-cancel" type="button">İptal</button>
-      <button id="ie-save" type="button">Kaydet</button>
+    <div id="inline-editor-actions" style="justify-content:space-between;">
+      <button id="ie-delete" type="button" style="background:#ef4444;color:#fff;">🗑 Sil</button>
+      <div style="display:flex;gap:6px;">
+        <button id="ie-cancel" type="button">İptal</button>
+        <button id="ie-save" type="button">Kaydet</button>
+      </div>
     </div>
   </div>
 
@@ -524,6 +527,7 @@
     const ieTextarea = document.getElementById('ie-textarea');
     const ieSaveBtn = document.getElementById('ie-save');
     const ieCancelBtn = document.getElementById('ie-cancel');
+    const ieDeleteBtn = document.getElementById('ie-delete');
 
     const videoBoxEl = document.getElementById('video-box');
     const videoPlayerEl = document.getElementById('video-player');
@@ -544,9 +548,9 @@
     const wheelSaveTimers = new Map();
 
     // Prevent browser context menu in edit mode so right-click drag works cleanly
-    window.addEventListener('contextmenu', (e) => {
-      if (editMode) e.preventDefault();
-    });
+    const blockContext = (e) => { if (editMode) { e.preventDefault(); e.stopPropagation(); } };
+    window.addEventListener('contextmenu', blockContext, true);
+    document.addEventListener('contextmenu', blockContext, true);
 
     lockBtn.addEventListener('click', () => {
       closeInlineEditor(false);
@@ -583,6 +587,16 @@
 
     ieSaveBtn.addEventListener('click', () => closeInlineEditor(true));
     ieCancelBtn.addEventListener('click', () => closeInlineEditor(false));
+    ieDeleteBtn.addEventListener('click', () => {
+      if (!inlineEditingSlotId) return;
+      const sid = inlineEditingSlotId;
+      closeInlineEditor(false);
+      if (currentConfig && Array.isArray(currentConfig.slots)) {
+        currentConfig.slots = currentConfig.slots.filter(s => s.id !== sid);
+        renderOverlay();
+      }
+      if (isElectronOverlay) window.tikgift.deleteSlotFromOverlay(sid);
+    });
     ieTextarea.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -1068,6 +1082,20 @@
 
     if (isElectronOverlay) {
       window.tikgift.onOverlayEvent(handleOverlayEvent);
+      // Immediate fallback sync in case did-finish-load fired before script bound listener
+      fetch(`${baseUrl}/api/state`)
+        .then(r => r.json())
+        .then(data => {
+          if (!currentConfig && data && data.config) {
+            handleOverlayEvent({
+              type: 'init',
+              config: data.config,
+              editMode: Boolean(data.editMode),
+              catalog: data.catalog || []
+            });
+          }
+        })
+        .catch(() => {});
     } else {
       const connectLocalWs = () => {
         const wsProto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';

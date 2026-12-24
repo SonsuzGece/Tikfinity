@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld('tikgift', {
   toggleEditMode: (forced) => ipcRenderer.invoke('toggle-edit-mode', forced),
   toggleOverlayVisible: (forced) => ipcRenderer.invoke('toggle-overlay-visible', forced),
   stopAllMedia: () => ipcRenderer.invoke('stop-all-media'),
+  minimizeToTray: () => ipcRenderer.invoke('minimize-to-tray'),
   connectEuler: (payload) => ipcRenderer.invoke('connect-euler', payload),
   disconnectEuler: () => ipcRenderer.invoke('disconnect-euler'),
   setCustomEulerKey: (key) => ipcRenderer.invoke('set-custom-euler-key', key),

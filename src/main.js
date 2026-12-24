@@ -27,7 +27,7 @@ const { DPI_SCALE_LUT, mapCurveByte } = require('./layoutMetrics');
 app.commandLine.appendSwitch('disable-renderer-backgrounding');
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
-const gotLock = app.requestSingleInstanceLock();
+const gotLock = app.requestSingleInstanceLock({ version: app.getVersion() });
 if (!gotLock) {
   app.quit();
 }
@@ -507,7 +507,7 @@ function createStudioWindow() {
     height: 850,
     minWidth: 1040,
     minHeight: 700,
-    title: 'TikGift Overlay Studio v2.2',
+    title: 'TikGift Overlay Studio v2.3',
     icon: fs.existsSync(iconPath) ? iconPath : undefined,
     backgroundColor: '#0F111A',
     autoHideMenuBar: true,
@@ -520,11 +520,12 @@ function createStudioWindow() {
 
   studioWin.loadFile(path.join(__dirname, 'studio.html'));
 
-  studioWin.on('close', (e) => {
-    if (!isQuitting && tray) {
-      e.preventDefault();
-      studioWin.hide();
+  studioWin.on('close', () => {
+    isQuitting = true;
+    if (overlayWin && !overlayWin.isDestroyed()) {
+      try { overlayWin.destroy(); } catch (e) {}
     }
+    app.quit();
   });
 
   studioWin.on('closed', () => {
@@ -841,6 +842,13 @@ function setupIpc() {
 
   ipcMain.handle('stop-all-media', () => {
     broadcastToOverlays({ type: 'stopMedia' });
+    return { ok: true };
+  });
+
+  ipcMain.handle('minimize-to-tray', () => {
+    if (studioWin && !studioWin.isDestroyed()) {
+      studioWin.hide();
+    }
     return { ok: true };
   });
 
@@ -1295,7 +1303,12 @@ function setupIpc() {
   });
 }
 
-app.on('second-instance', () => {
+app.on('second-instance', (_event, _argv, _cwd, additionalData) => {
+  if (additionalData && additionalData.version && additionalData.version !== app.getVersion()) {
+    isQuitting = true;
+    app.quit();
+    return;
+  }
   if (studioWin) {
     if (studioWin.isMinimized()) studioWin.restore();
     studioWin.show();

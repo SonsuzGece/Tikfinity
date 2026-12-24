@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TikGift Overlay Studio v2.2</title>
+  <title>TikGift Overlay Studio v2.3</title>
   <style>
     :root {
       --bg: #0c0e16;
@@ -611,7 +611,7 @@
       <div class="brand">
         <img id="brand-icon" alt="Logo" />
         <div>
-          <div class="brand-title">TikGift Overlay Studio <span style="font-size:10px;color:var(--cyan);">v2.2</span></div>
+          <div class="brand-title">TikGift Overlay Studio <span style="font-size:10px;color:var(--cyan);">v2.3 FINAL</span></div>
           <div class="brand-sub">EulerStream Canlı Oyun Üstü Menü</div>
         </div>
       </div>
@@ -627,6 +627,7 @@
         <button id="edit-mode-btn" class="btn" type="button">Konumları Düzenle (F8)</button>
         <button id="overlay-vis-btn" class="btn btn-cyan" type="button">Overlay: Açık (F9)</button>
         <button id="stop-media-btn" class="btn btn-danger" type="button">Sustur (F10)</button>
+        <button id="tray-hide-btn" class="btn btn-sm" type="button" title="Kontrol panelini sistem tepsisine gizle (Overlay çalışmaya devam eder)">Tepsiye Al</button>
       </div>
     </div>
 
@@ -1661,7 +1662,7 @@
       const box = document.getElementById('sound-results');
       box.innerHTML = '';
       if (!items.length) {
-        box.innerHTML = '<div style="color:var(--muted);padding:24px;grid-column:1/-1;text-align:center;">Sonuç bulunamadı. Farklı bir ses adı, kod (B01, M01, L01) veya MyInstants linki deneyin.</div>';
+        box.innerHTML = '<div style="color:var(--muted);padding:24px;grid-column:1/-1;text-align:center;">Sonuç bulunamadı. Farklı bir ses adı, kod (V01, B01, L01) veya MyInstants linki deneyin.</div>';
         return;
       }
 
@@ -2006,6 +2007,9 @@
         stopPreviewAudio();
         window.tikgift.stopAllMedia();
         showToast('Tüm ses, GIF ve videolar durduruldu.');
+      });
+      document.getElementById('tray-hide-btn').addEventListener('click', () => {
+        window.tikgift.minimizeToTray();
       });
 
       // Sidebar actions

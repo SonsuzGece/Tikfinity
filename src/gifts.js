@@ -104,9 +104,9 @@ const BUILTIN_SOUNDS = [
 // GitHub Actions derlemesi sırasında scripts/fetch-viral-sounds.js tarafından gerçek MP3 olarak indirilip EXE içine gömülür.
 const VIRAL_SOUNDS = [
   // --- ÖZEL İSTEK SESLER (V01 - V04) ---
-  { code: 'V01', title: 'Fahhh', queries: ['fahhh', 'faaaah', 'fahh', 'faaah'], tags: 'fahhh fah faah meme viral özel', featured: true },
+  { code: 'V01', title: 'Fahhh', queries: ['fahhh', 'faaaah', 'fahh', 'faah', 'fah'], tags: 'fahhh fah faah meme viral özel', featured: true },
   { code: 'V02', title: 'Bruh', queries: ['bruh sound effect', 'bruh'], tags: 'bruh meme komik viral özel', featured: true },
-  { code: 'V03', title: 'Orhannnn', queries: ['orhannnn', 'orhann', 'orhan'], tags: 'orhan orhannnn türkçe meme viral özel', featured: true },
+  { code: 'V03', title: 'Orhannnn', queries: ['orhan', 'orhannnn', 'orhann', 'orhan gencebay'], tags: 'orhan orhannnn türkçe meme viral özel', featured: true },
   { code: 'V04', title: 'Zort', queries: ['zort', 'zort sound', 'zortingen'], tags: 'zort türkçe meme komik viral özel', featured: true },
 
   // --- 30 VİRAL OYUN & YAYIN SESİ (V05 - V34) ---
