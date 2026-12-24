@@ -1,0 +1,103 @@
+name: ZIP Ayikla ve Windows EXE Derle
+
+on:
+  push:
+    paths:
+      - '*.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract-zip:
+    runs-on: ubuntu-latest
+    outputs:
+      commit_sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - name: Depoyu Cek
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Ana Dizindeki ZIP Dosyasini Ayikla ve Sil
+        run: |
+          shopt -s nullglob
+          zips=( *.zip )
+          if [ ${#zips[@]} -eq 0 ]; then
+            echo "Ana dizinde .zip dosyasi bulunamadi, mevcut kaynak kodlar derlenecek."
+            exit 0
+          fi
+
+          for z in "${zips[@]}"; do
+            echo "Ayiklaniyor: $z"
+            unzip -o "$z" -d .
+            rm -f "$z"
+          done
+
+          rm -rf __MACOSX
+          # Workflow izin hatasini onlemek icin .github/workflows klasorunu koru
+          git checkout -- .github/workflows 2>/dev/null || true
+
+      - name: Ayiklanan Dosyalari Commit ve Push Et
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Commit edilecek yeni degisiklik yok."
+          else
+            git commit -m "chore: zip ayiklandi ve kaynak kodlar guncellendi [skip ci]"
+            git push
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  build-windows:
+    needs: extract-zip
+    runs-on: windows-latest
+    steps:
+      - name: Guncel Kaynak Kodlari Cek
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.extract-zip.outputs.commit_sha }}
+
+      - name: package.json Kontrolu
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "package.json")) {
+            Write-Error "package.json bulunamadi! Lutfen kaynak ZIP dosyasini ana dizine yukleyin."
+            exit 1
+          }
+
+      - name: Node.js 20 Kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Bagimliliklari Yukle
+        run: npm install --no-audit --no-fund
+
+      - name: Windows Tasinabilir EXE Derle
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+        run: npm run build
+
+      - name: EXE Dosyasini Artifact Olarak Yukle
+        uses: actions/upload-artifact@v4
+        with:
+          name: TikGift-Overlay-Studio-Windows-x64
+          path: dist/*.exe
+          if-no-files-found: error
+
+      - name: GitHub Release Olustur
+        continue-on-error: true
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $exe = Get-ChildItem -Path "dist\*.exe" | Select-Object -First 1
+          if ($exe) {
+            $tag = "v1.0.$($env:GITHUB_RUN_NUMBER)"
+            gh release create $tag $exe.FullName --title "TikGift Overlay Studio $tag" --notes "Otomatik derlenen Windows x64 tasinabilir (portable) surum."
+          }
