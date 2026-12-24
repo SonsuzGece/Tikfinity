@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TikGift Overlay Studio</title>
+  <title>TikGift Overlay Studio v2.2</title>
   <style>
     :root {
       --bg: #0c0e16;
@@ -18,6 +18,7 @@
       --cyan: #22d3ee;
       --green: #10b981;
       --amber: #f59e0b;
+      --purple: #a855f7;
       --danger: #ef4444;
     }
 
@@ -38,11 +39,7 @@
     ::-webkit-scrollbar-thumb { background: #2c3556; border-radius: 999px; }
     ::-webkit-scrollbar-thumb:hover { background: #3e4a75; }
 
-    .app-shell {
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-    }
+    .app-shell { display: flex; flex-direction: column; height: 100vh; }
 
     /* TOP BAR */
     .topbar {
@@ -55,27 +52,10 @@
       border-bottom: 1px solid var(--border);
       flex-shrink: 0;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 190px;
-    }
-    .brand img {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      object-fit: cover;
-    }
-    .brand-title {
-      font-weight: 800;
-      font-size: 15px;
-      letter-spacing: 0.2px;
-    }
-    .brand-sub {
-      font-size: 11px;
-      color: var(--muted);
-    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 190px; }
+    .brand img { width: 32px; height: 32px; border-radius: 8px; object-fit: cover; }
+    .brand-title { font-weight: 800; font-size: 15px; letter-spacing: 0.2px; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
 
     .live-bar {
       display: flex;
@@ -86,7 +66,7 @@
       padding: 5px 8px;
       border-radius: 10px;
       flex: 1;
-      max-width: 520px;
+      max-width: 480px;
     }
     .live-bar input {
       background: transparent;
@@ -96,7 +76,7 @@
       font-size: 13px;
       font-weight: 600;
       flex: 1;
-      min-width: 120px;
+      min-width: 110px;
     }
     .status-pill {
       display: inline-flex;
@@ -110,12 +90,7 @@
       background: #1f253d;
       color: var(--muted);
     }
-    .status-pill .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #64748b;
-    }
+    .status-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: #64748b; }
     .status-pill.connected { background: rgba(16, 185, 129, 0.16); color: #34d399; }
     .status-pill.connected .dot { background: #10b981; box-shadow: 0 0 8px #10b981; }
     .status-pill.connecting { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
@@ -123,11 +98,7 @@
     .status-pill.error { background: rgba(239, 68, 68, 0.16); color: #f87171; }
     .status-pill.error .dot { background: #ef4444; }
 
-    .quick-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .quick-actions { display: flex; align-items: center; gap: 8px; }
 
     /* BUTTONS */
     .btn {
@@ -153,9 +124,11 @@
     .btn-green { background: #059669; border-color: #059669; color: #fff; }
     .btn-green:hover { background: #10b981; border-color: #10b981; }
     .btn-cyan { background: rgba(34, 211, 238, 0.15); border-color: rgba(34, 211, 238, 0.45); color: #67e8f9; }
-    .btn-cyan:hover { background: rgba(34, 211, 238, 0.25); }
-    .btn-danger { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
-    .btn-danger:hover { background: rgba(239, 68, 68, 0.28); }
+    .btn-cyan:hover { background: rgba(34, 211, 238, 0.26); }
+    .btn-purple { background: rgba(168, 85, 247, 0.18); border-color: rgba(168, 85, 247, 0.5); color: #e9d5ff; }
+    .btn-purple:hover { background: rgba(168, 85, 247, 0.30); }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.32); color: #fff; }
     .btn-sm { padding: 5px 9px; font-size: 11px; }
     .btn.active-toggle { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 0 14px rgba(255,45,85,0.45); }
 
@@ -169,12 +142,9 @@
       border-bottom: 1px solid var(--border);
       flex-shrink: 0;
     }
-    .tabs {
-      display: flex;
-      gap: 4px;
-    }
+    .tabs { display: flex; gap: 4px; }
     .tab-btn {
-      padding: 10px 16px;
+      padding: 10px 15px;
       background: transparent;
       border: none;
       border-bottom: 2px solid transparent;
@@ -185,10 +155,7 @@
     }
     .tab-btn:hover { color: var(--text); }
     .tab-btn.active { color: #fff; border-bottom-color: var(--accent); }
-    .shortcuts-hint {
-      font-size: 11px;
-      color: var(--muted);
-    }
+    .shortcuts-hint { font-size: 11px; color: var(--muted); }
     .shortcuts-hint kbd {
       background: var(--card);
       border: 1px solid var(--border);
@@ -199,20 +166,12 @@
       font-weight: 700;
     }
 
-    /* MAIN CONTENT */
-    .tab-panel {
-      display: none;
-      flex: 1;
-      min-height: 0;
-      overflow: hidden;
-    }
-    .tab-panel.active {
-      display: flex;
-    }
+    .tab-panel { display: none; flex: 1; min-height: 0; overflow: hidden; }
+    .tab-panel.active { display: flex; }
 
-    /* TAB 1: GIFTS SPLIT LAYOUT */
+    /* SIDEBAR */
     .sidebar {
-      width: 320px;
+      width: 345px;
       flex-shrink: 0;
       background: var(--panel);
       border-right: 1px solid var(--border);
@@ -227,24 +186,44 @@
       flex-direction: column;
       gap: 8px;
     }
-    .sidebar-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+    .sidebar-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+    .tpl-quick-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
       gap: 6px;
     }
+    .tpl-quick-row { display: flex; gap: 6px; align-items: center; }
+    .tpl-quick-row input {
+      flex: 1;
+      min-width: 0;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      color: #fff;
+      padding: 5px 8px;
+      font-size: 12px;
+      outline: none;
+    }
+    .tpl-quick-row input:focus { border-color: var(--cyan); }
+
     .slot-list {
       flex: 1;
       overflow-y: auto;
       padding: 10px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
     .slot-card {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 9px 10px;
+      gap: 9px;
+      padding: 8px 9px;
       border-radius: 10px;
       background: var(--card);
       border: 1.5px solid transparent;
@@ -252,54 +231,23 @@
       transition: background 0.12s, border-color 0.12s;
     }
     .slot-card:hover { background: var(--card-hover); }
-    .slot-card.selected {
-      border-color: var(--accent);
-      background: rgba(255, 45, 85, 0.1);
-    }
+    .slot-card.selected { border-color: var(--accent); background: rgba(255, 45, 85, 0.12); }
     .slot-card.disabled-slot { opacity: 0.45; }
-    .slot-card img {
-      width: 40px;
-      height: 40px;
-      object-fit: contain;
-      flex-shrink: 0;
-    }
-    .slot-info {
-      flex: 1;
-      min-width: 0;
-    }
-    .slot-title-line {
-      font-weight: 800;
-      font-size: 13px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .slot-meta {
-      font-size: 11px;
-      color: var(--muted);
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      margin-top: 2px;
-      flex-wrap: wrap;
-    }
-    .badge {
-      padding: 1px 6px;
-      border-radius: 999px;
-      font-size: 10px;
-      font-weight: 700;
-      background: #273052;
-      color: #cbd5e1;
-    }
+    .slot-card img { width: 38px; height: 38px; object-fit: contain; flex-shrink: 0; }
+    .slot-info { flex: 1; min-width: 0; }
+    .slot-title-line { font-weight: 800; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .slot-meta { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 4px; margin-top: 2px; flex-wrap: wrap; }
+
+    .badge { padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 700; background: #273052; color: #cbd5e1; }
     .badge.audio { background: rgba(34, 211, 238, 0.18); color: #67e8f9; }
+    .badge.gif { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
     .badge.video { background: rgba(168, 85, 247, 0.22); color: #d8b4fe; }
-    .slot-card-btns {
-      display: flex;
-      gap: 4px;
-    }
+    .badge.code { background: rgba(255, 45, 85, 0.2); color: #fda4af; font-family: Consolas, monospace; }
+
+    .slot-card-btns { display: flex; gap: 4px; flex-shrink: 0; }
     .icon-btn {
-      width: 28px;
-      height: 28px;
+      width: 27px;
+      height: 27px;
       border-radius: 7px;
       border: 1px solid var(--border);
       background: var(--panel);
@@ -311,13 +259,11 @@
       font-size: 12px;
     }
     .icon-btn:hover { background: #2c3556; }
+    .icon-btn.del-btn { color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
+    .icon-btn.del-btn:hover { background: #ef4444; color: #fff; border-color: #ef4444; }
 
     /* EDITOR AREA */
-    .editor-pane {
-      flex: 1;
-      overflow-y: auto;
-      padding: 18px 22px 40px;
-    }
+    .editor-pane { flex: 1; overflow-y: auto; padding: 18px 22px 44px; }
     .empty-state {
       height: 100%;
       display: flex;
@@ -338,11 +284,7 @@
       padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
     }
-    .editor-header-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .editor-header-left { display: flex; align-items: center; gap: 12px; }
     .editor-preview-icon {
       width: 54px;
       height: 54px;
@@ -368,29 +310,17 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
-    .section-title small {
-      color: var(--muted);
-      font-weight: 600;
-      font-size: 11px;
-    }
+    .section-title small { color: var(--muted); font-weight: 600; font-size: 11px; }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-    .field label {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-    }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 11px; font-weight: 700; color: var(--muted); display: flex; justify-content: space-between; }
     .field input[type="text"],
     .field input[type="password"],
     .field input[type="number"],
@@ -406,14 +336,9 @@
       font-size: 13px;
       outline: none;
     }
-    .field textarea { resize: vertical; min-height: 60px; font-weight: 700; }
-    .field input:focus, .field select:focus, .field textarea:focus {
-      border-color: var(--accent);
-    }
-    .field input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent);
-    }
+    .field textarea { resize: vertical; min-height: 58px; font-weight: 700; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); }
+    .field input[type="range"] { width: 100%; accent-color: var(--accent); }
     .field input[type="color"] {
       width: 100%;
       height: 36px;
@@ -424,15 +349,7 @@
       cursor: pointer;
     }
 
-    .check-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-      font-weight: 600;
-      color: var(--text);
-      margin-top: 6px;
-    }
+    .check-row { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; color: var(--text); margin-top: 6px; }
     .check-row input { width: 16px; height: 16px; accent-color: var(--accent); }
 
     /* GIFT PICKER GRID */
@@ -440,7 +357,7 @@
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
       gap: 8px;
-      max-height: 215px;
+      max-height: 205px;
       overflow-y: auto;
       padding: 4px;
       background: var(--bg);
@@ -460,27 +377,10 @@
       text-align: center;
     }
     .gift-pick:hover { background: var(--card-hover); }
-    .gift-pick.active {
-      border-color: var(--accent);
-      background: rgba(255, 45, 85, 0.16);
-    }
-    .gift-pick img {
-      width: 38px;
-      height: 38px;
-      object-fit: contain;
-    }
-    .gift-pick span {
-      font-size: 10px;
-      font-weight: 700;
-      line-height: 1.15;
-      color: var(--text);
-    }
-    .gift-pick em {
-      font-style: normal;
-      font-size: 10px;
-      color: #fbbf24;
-      font-weight: 700;
-    }
+    .gift-pick.active { border-color: var(--accent); background: rgba(255, 45, 85, 0.16); }
+    .gift-pick img { width: 36px; height: 36px; object-fit: contain; }
+    .gift-pick span { font-size: 10px; font-weight: 700; line-height: 1.15; color: var(--text); }
+    .gift-pick em { font-style: normal; font-size: 10px; color: #fbbf24; font-weight: 700; }
 
     .media-row {
       display: flex;
@@ -491,36 +391,168 @@
       padding: 8px 10px;
       border-radius: 9px;
       margin-bottom: 10px;
+      flex-wrap: wrap;
     }
-    .media-name {
-      flex: 1;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--cyan);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .media-name { flex: 1; font-size: 12px; font-weight: 600; color: var(--cyan); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 120px; }
     .media-name.empty { color: var(--muted); }
 
-    /* SINGLE COLUMN TABS */
-    .page-scroll {
-      flex: 1;
-      overflow-y: auto;
-      padding: 20px 26px 40px;
-    }
-    .page-inner {
-      max-width: 960px;
-      margin: 0 auto;
-    }
+    /* SINGLE COLUMN PAGES */
+    .page-scroll { flex: 1; overflow-y: auto; padding: 18px 24px 44px; }
+    .page-inner { max-width: 1060px; margin: 0 auto; }
 
-    .log-list {
+    /* TEMPLATES LIST */
+    .template-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 10px;
+    }
+    .template-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      max-height: 340px;
-      overflow-y: auto;
+      gap: 8px;
     }
+    .template-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .template-name { font-weight: 800; font-size: 14px; color: #fff; }
+    .template-meta { font-size: 11px; color: var(--muted); }
+    .template-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* MEME LIBRARY TAB */
+    .lib-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .subtabs { display: flex; gap: 8px; }
+    .subtab-btn {
+      padding: 8px 16px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .subtab-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .target-slot-bar { display: flex; align-items: center; gap: 8px; }
+    .target-slot-bar select {
+      background: var(--bg);
+      border: 1px solid var(--cyan);
+      border-radius: 8px;
+      color: #fff;
+      padding: 7px 10px;
+      font-weight: 700;
+      min-width: 220px;
+      outline: none;
+    }
+
+    .search-bar-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .search-bar-row input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: #fff;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+    }
+    .search-bar-row input:focus { border-color: var(--cyan); }
+
+    .pill-filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .pill-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pill-btn:hover { color: #fff; border-color: #475569; }
+    .pill-btn.active { background: rgba(34, 211, 238, 0.18); border-color: var(--cyan); color: #67e8f9; }
+
+    .sound-results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 10px;
+    }
+    .sound-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .sound-item:hover { border-color: #3d4873; }
+    .sound-item-info { flex: 1; min-width: 0; }
+    .sound-item-title { font-weight: 800; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sound-item-sub { font-size: 11px; color: var(--muted); margin-top: 3px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .sound-item-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    .gif-results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 12px;
+    }
+    .gif-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .gif-card:hover { border-color: var(--accent); }
+    .gif-thumb-wrap {
+      height: 132px;
+      background: #05070d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+    .gif-thumb-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .gif-code-tag {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      background: rgba(12, 14, 22, 0.85);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #67e8f9;
+      font-family: Consolas, monospace;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      max-width: 140px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .gif-card-body { padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+    .gif-card-title { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* LOGS */
+    .log-list { display: flex; flex-direction: column; gap: 6px; max-height: 340px; overflow-y: auto; }
     .log-item {
       display: flex;
       align-items: center;
@@ -535,6 +567,7 @@
     .log-item.matched { border-left: 3px solid var(--green); }
     .log-item.unmatched { border-left: 3px solid #475569; opacity: 0.78; }
 
+    /* TOAST WITH UNDO */
     #toast {
       position: fixed;
       right: 18px;
@@ -542,18 +575,33 @@
       background: #1e293b;
       border: 1px solid var(--accent);
       color: #fff;
-      padding: 10px 16px;
+      padding: 10px 14px;
       border-radius: 10px;
       font-weight: 700;
       font-size: 12px;
-      box-shadow: 0 10px 28px rgba(0,0,0,0.55);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.6);
+      display: flex;
+      align-items: center;
+      gap: 10px;
       opacity: 0;
       transform: translateY(10px);
       pointer-events: none;
       transition: opacity 0.2s, transform 0.2s;
       z-index: 9999;
     }
-    #toast.show { opacity: 1; transform: translateY(0); }
+    #toast.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    #toast-undo-btn {
+      display: none;
+      background: #f59e0b;
+      color: #111;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-weight: 800;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    #toast-undo-btn.visible { display: inline-block; }
   </style>
 </head>
 <body>
@@ -563,7 +611,7 @@
       <div class="brand">
         <img id="brand-icon" alt="Logo" />
         <div>
-          <div class="brand-title">TikGift Overlay Studio</div>
+          <div class="brand-title">TikGift Overlay Studio <span style="font-size:10px;color:var(--cyan);">v2.2</span></div>
           <div class="brand-sub">EulerStream Canlı Oyun Üstü Menü</div>
         </div>
       </div>
@@ -585,12 +633,14 @@
     <!-- TABS BAR -->
     <div class="tabs-bar">
       <div class="tabs">
-        <button class="tab-btn active" data-tab="gifts" type="button">Hediye Menüsü &amp; Uyarılar</button>
-        <button class="tab-btn" data-tab="settings" type="button">Video Penceresi &amp; Genel Ayarlar</button>
-        <button class="tab-btn" data-tab="euler" type="button">Euler Bağlantı &amp; Canlı Akış</button>
+        <button class="tab-btn active" data-tab="gifts" type="button">Hediye Menüsü</button>
+        <button class="tab-btn" data-tab="library" type="button">Meme Ses &amp; GIF Kütüphanesi</button>
+        <button class="tab-btn" data-tab="templates" type="button">Şablonlarım</button>
+        <button class="tab-btn" data-tab="settings" type="button">Video Penceresi &amp; Ayarlar</button>
+        <button class="tab-btn" data-tab="euler" type="button">Euler &amp; Canlı Akış</button>
       </div>
       <div class="shortcuts-hint">
-        Kısayollar: <kbd>F8</kbd> Sürükle-Bırak &nbsp; <kbd>F9</kbd> Gizle/Göster &nbsp; <kbd>F10</kbd> Ses/Video Durdur
+        F8: <kbd>Sol Tık</kbd> Yazı &nbsp; <kbd>Sağ Tık Sürükle</kbd> Taşı / Çöp &nbsp; <kbd>Köşe/Tekerlek</kbd> Boyut
       </div>
     </div>
 
@@ -600,7 +650,17 @@
         <div class="sidebar-head">
           <div class="sidebar-actions">
             <button id="add-slot-btn" class="btn btn-primary" type="button">+ Yeni Hediye</button>
-            <button id="load-preset-btn" class="btn" type="button">Minecraft Şablonu</button>
+            <button id="clear-all-slots-btn" class="btn btn-danger" type="button">🗑 Tümünü Sil</button>
+          </div>
+          <div class="tpl-quick-box">
+            <div style="font-size:11px;font-weight:800;color:var(--muted);display:flex;justify-content:space-between;">
+              <span>Hızlı Şablon Kaydet</span>
+              <a href="#" id="goto-templates-link" style="color:var(--cyan);text-decoration:none;">Tüm Şablonlar →</a>
+            </div>
+            <div class="tpl-quick-row">
+              <input id="quick-tpl-name" type="text" placeholder="Şablon adı (Örn: Minecraft)..." />
+              <button id="quick-tpl-save-btn" class="btn btn-sm btn-green" type="button">Kaydet</button>
+            </div>
           </div>
           <input id="slot-search" type="text" placeholder="Hediye veya görev ara..." style="background:var(--bg);border:1px solid var(--border);border-radius:8px;color:#fff;padding:7px 10px;outline:none;" />
         </div>
@@ -619,13 +679,13 @@
               <img id="ed-preview-icon" class="editor-preview-icon" alt="" />
               <div>
                 <div style="font-size:16px;font-weight:800;" id="ed-header-title">Hediye Ayarları</div>
-                <div style="font-size:12px;color:var(--muted);" id="ed-header-sub">TikTok hediyesi seçin, görevini, sesini ve videosunu belirleyin.</div>
+                <div style="font-size:12px;color:var(--muted);" id="ed-header-sub">TikTok hediyesi seçin, görevini, sesini, GIF'ini ve videosunu belirleyin.</div>
               </div>
             </div>
             <div style="display:flex;gap:8px;">
-              <button id="ed-test-full-btn" class="btn btn-green" type="button">▶ Canlı Test Et (Overlay + Ses + Video)</button>
+              <button id="ed-test-full-btn" class="btn btn-green" type="button">▶ Canlı Test Et</button>
               <button id="ed-dup-btn" class="btn" type="button">Kopyala</button>
-              <button id="ed-del-btn" class="btn btn-danger" type="button">Sil</button>
+              <button id="ed-del-btn" class="btn btn-danger" type="button">🗑 Hediyeyi Sil</button>
             </div>
           </div>
 
@@ -657,11 +717,11 @@
           <div class="section-card">
             <div class="section-title">
               <span>2. İsim, Ne İşe Yaradığı &amp; Görünüm</span>
-              <button id="ed-drag-shortcut" class="btn btn-sm btn-primary" type="button">Oyunun Üstünde Sürükle (F8)</button>
+              <button id="ed-drag-shortcut" class="btn btn-sm btn-primary" type="button">F8'de Düzenle (Sol Tık Yazı / Sağ Tık Taşı)</button>
             </div>
             <div class="grid-2">
               <div class="field">
-                <label>Ekranda Görünecek Görev / İsim (Enter ile alt satıra geçebilirsiniz)</label>
+                <label>Ekranda Görünecek Görev / İsim (Enter ile alt satır)</label>
                 <textarea id="ed-title" placeholder="Örn:&#10;50X&#10;KUM"></textarea>
               </div>
               <div class="field">
@@ -676,11 +736,11 @@
             <div class="grid-4" style="margin-top:12px;">
               <div class="field">
                 <label>İkon Boyutu <span id="lbl-icon-size">64px</span></label>
-                <input id="ed-icon-size" type="range" min="28" max="160" step="2" />
+                <input id="ed-icon-size" type="range" min="24" max="180" step="2" />
               </div>
               <div class="field">
                 <label>Yazı Boyutu <span id="lbl-font-size">20px</span></label>
-                <input id="ed-font-size" type="range" min="10" max="54" step="1" />
+                <input id="ed-font-size" type="range" min="10" max="64" step="1" />
               </div>
               <div class="field">
                 <label>Kontur Kalınlığı <span id="lbl-stroke-w">4px</span></label>
@@ -729,12 +789,12 @@
           <!-- 3. SOUND -->
           <div class="section-card">
             <div class="section-title">
-              <span>3. Hediye Gelince Çalacak Ses</span>
-              <small>MP3, WAV, OGG, M4A desteklenir</small>
+              <span>3. Hediye Gelince Çalacak Ses / Meme Ses</span>
+              <button id="ed-open-sound-lib" class="btn btn-sm btn-purple" type="button">Meme Ses Kütüphanesinden Seç</button>
             </div>
             <div class="media-row">
               <span id="ed-sound-name" class="media-name empty">Ses dosyası seçilmedi</span>
-              <button id="ed-pick-sound" class="btn btn-sm btn-cyan" type="button">Ses Seç</button>
+              <button id="ed-pick-sound" class="btn btn-sm btn-cyan" type="button">Dosyadan Seç</button>
               <button id="ed-test-sound" class="btn btn-sm btn-green" type="button">▶ Çal</button>
               <button id="ed-clear-sound" class="btn btn-sm btn-danger" type="button">Kaldır</button>
             </div>
@@ -744,10 +804,28 @@
             </div>
           </div>
 
-          <!-- 4. VIDEO -->
+          <!-- 4. MEME GIF -->
           <div class="section-card">
             <div class="section-title">
-              <span>4. Hediye Gelince Küçük Pencerede Oynayacak Video</span>
+              <span>4. Hediye Gelince Küçük Pencerede Çıkacak Meme GIF</span>
+              <button id="ed-open-gif-lib" class="btn btn-sm btn-purple" type="button">Meme GIF Kütüphanesinden Seç</button>
+            </div>
+            <div class="media-row">
+              <span id="ed-gif-name" class="media-name empty">Meme GIF seçilmedi</span>
+              <button id="ed-pick-gif" class="btn btn-sm btn-cyan" type="button">Dosyadan GIF Seç</button>
+              <button id="ed-test-gif" class="btn btn-sm btn-green" type="button">▶ Göster</button>
+              <button id="ed-clear-gif" class="btn btn-sm btn-danger" type="button">Kaldır</button>
+            </div>
+            <div class="field" style="max-width:260px;">
+              <label>GIF Ekranda Kalma Süresi (saniye)</label>
+              <input id="ed-gif-dur" type="number" min="1" max="30" step="0.5" />
+            </div>
+          </div>
+
+          <!-- 5. VIDEO -->
+          <div class="section-card">
+            <div class="section-title">
+              <span>5. Hediye Gelince Küçük Pencerede Oynayacak Video</span>
               <small>MP4, WEBM, MOV desteklenir</small>
             </div>
             <div class="media-row">
@@ -769,13 +847,13 @@
               <div class="field">
                 <label>Gönderen Şeridi</label>
                 <label class="check-row" style="margin-top:8px;">
-                  <input id="ed-video-banner" type="checkbox" /> Videoda @gönderen ve görevi göster
+                  <input id="ed-video-banner" type="checkbox" /> Videoda/GIF'te @gönderen şeridi göster
                 </label>
               </div>
             </div>
 
             <label class="check-row" style="margin-top:12px;">
-              <input id="ed-custom-vbox" type="checkbox" /> Bu hediye için özel video penceresi konumu/boyutu kullan
+              <input id="ed-custom-vbox" type="checkbox" /> Bu hediye için özel küçük pencere konumu/boyutu kullan
             </label>
 
             <div id="ed-custom-vbox-fields" class="grid-4" style="margin-top:10px;display:none;">
@@ -789,13 +867,125 @@
       </div>
     </div>
 
-    <!-- TAB 2: VIDEO BOX & GENERAL SETTINGS -->
+    <!-- TAB 2: MEME SOUND & GIF LIBRARY -->
+    <div id="tab-library" class="tab-panel">
+      <div class="page-scroll">
+        <div class="page-inner">
+          <div class="lib-header-bar">
+            <div class="subtabs">
+              <button id="subtab-sounds-btn" class="subtab-btn active" type="button">🔊 Meme Ses Kütüphanesi</button>
+              <button id="subtab-gifs-btn" class="subtab-btn" type="button">🎬 Meme GIF Kütüphanesi</button>
+            </div>
+            <div class="target-slot-bar">
+              <span style="font-size:12px;color:var(--muted);font-weight:700;">Bağlanacak Hediye:</span>
+              <select id="lib-target-slot"></select>
+            </div>
+          </div>
+
+          <!-- MEME SOUNDS SUBPANEL -->
+          <div id="lib-sounds-panel">
+            <div class="section-card">
+              <div class="section-title">
+                <span>Meme Ses Ara (İsim, Kod veya MyInstants Linki ile — API Key Gerektirmez)</span>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button id="lib-dl-missing-btn" class="btn btn-sm btn-green" type="button">⬇ Eksik Viral Sesleri İndir</button>
+                  <button id="lib-stop-preview-btn" class="btn btn-sm btn-danger" type="button">■ Önizlemeyi Durdur</button>
+                </div>
+              </div>
+              <div class="search-bar-row">
+                <input id="sound-search-input" type="text" placeholder="Ara: fahhh, bruh, orhannnn, zort, V01, V04, B01, L01 veya MyInstants linki..." />
+                <button id="sound-search-btn" class="btn btn-primary" type="button">Ara</button>
+              </div>
+              <div class="pill-filters" id="sound-filter-pills">
+                <button class="pill-btn active" data-smode="viral" type="button">🔥 Viral Oyun Sesleri (V01–V34)</button>
+                <button class="pill-btn" data-smode="builtin" type="button">Dahili Efektler (B01–B08)</button>
+                <button class="pill-btn" data-smode="trending_tr" type="button">MyInstants Türkiye Trend</button>
+                <button class="pill-btn" data-smode="trending_global" type="button">MyInstants Global Trend</button>
+                <button class="pill-btn" data-smode="local" type="button">Kayıtlı Seslerim (L01+)</button>
+              </div>
+              <div id="sound-lib-status" style="font-size:12px;color:var(--muted);margin-bottom:10px;"></div>
+              <div id="sound-results" class="sound-results-grid"></div>
+            </div>
+          </div>
+
+          <!-- MEME GIFS SUBPANEL -->
+          <div id="lib-gifs-panel" style="display:none;">
+            <div class="section-card">
+              <div class="section-title">
+                <span>Meme GIF Ara (İsim, Kod veya Doğrudan .gif Linki ile)</span>
+                <span id="gif-provider-badge" class="badge">API Key Gerekmeden Hazır</span>
+              </div>
+              <div class="search-bar-row">
+                <input id="gif-search-input" type="text" placeholder="Ara: explosion, cat dance, bruh, troll, G01, GIPHY ID veya .gif linki..." />
+                <button id="gif-search-btn" class="btn btn-primary" type="button">GIF Ara</button>
+              </div>
+              <div class="pill-filters" id="gif-filter-pills">
+                <button class="pill-btn active" data-gmode="trending" type="button">Trend Meme GIF'ler</button>
+                <button class="pill-btn" data-gmode="local" type="button">Kayıtlı GIF'lerim (G01+)</button>
+              </div>
+
+              <!-- Optional GIPHY / Tenor API Keys -->
+              <details style="margin-bottom:12px;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:8px 12px;">
+                <summary style="cursor:pointer;font-weight:700;font-size:12px;color:var(--cyan);">GIPHY / Tenor API Anahtarı Ayarları (Opsiyonel — Daha Hızlı &amp; Sınırsız Arama İçin)</summary>
+                <div class="grid-2" style="margin-top:10px;">
+                  <div class="field">
+                    <label>GIPHY API Anahtarı (Ücretsiz: developers.giphy.com)</label>
+                    <input id="giphy-key-input" type="password" placeholder="Opsiyonel GIPHY API Key yapıştırın..." />
+                  </div>
+                  <div class="field">
+                    <label>Tenor v2 API Anahtarı (Opsiyonel — Google Cloud)</label>
+                    <input id="tenor-key-input" type="password" placeholder="Opsiyonel Tenor API Key yapıştırın..." />
+                  </div>
+                </div>
+                <div style="font-size:11px;color:var(--muted);margin-top:8px;">
+                  Not: Anahtar girmezseniz sistem otomatik olarak API Key'siz Tenor Web aramasını kullanır. Çok yoğun GIF aramaları için ücretsiz GIPHY API anahtarı girmeniz hız ve kaliteyi artırır.
+                </div>
+              </details>
+
+              <div id="gif-lib-status" style="font-size:12px;color:var(--muted);margin-bottom:10px;"></div>
+              <div id="gif-results" class="gif-results-grid"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: TEMPLATES (ŞABLONLARIM) -->
+    <div id="tab-templates" class="tab-panel">
+      <div class="page-scroll">
+        <div class="page-inner">
+          <div class="section-card">
+            <div class="section-title">
+              <span>Mevcut Hediye Düzenini Yeni Şablon Olarak Kaydet</span>
+              <small>Konumlar, yazılar, sesler, GIF'ler, videolar ve küçük pencere ayarları birlikte saklanır</small>
+            </div>
+            <div style="display:flex;gap:10px;">
+              <input id="tpl-name-input" type="text" placeholder="Şablon adı girin (Örn: Minecraft Hapis, GTA RP, Sohbet Yayını)..." style="flex:1;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:#fff;padding:9px 12px;outline:none;font-weight:700;" />
+              <button id="tpl-save-btn" class="btn btn-green" type="button">+ Şablon Olarak Kaydet</button>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-title">
+              <span>Kayıtlı Şablonlarım</span>
+              <div style="display:flex;gap:8px;">
+                <button id="tpl-load-minecraft-btn" class="btn btn-sm btn-cyan" type="button">Hazır Minecraft Şablonunu Yükle</button>
+                <button id="tpl-blank-btn" class="btn btn-sm btn-danger" type="button">Boş Şablon (Ekranı Temizle)</button>
+              </div>
+            </div>
+            <div id="templates-grid" class="template-grid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: VIDEO BOX & GENERAL SETTINGS -->
     <div id="tab-settings" class="tab-panel">
       <div class="page-scroll">
         <div class="page-inner">
           <div class="section-card">
             <div class="section-title">
-              <span>Küçük Video Penceresi Varsayılan Ayarları</span>
+              <span>Küçük Video / Meme GIF Penceresi Varsayılan Ayarları</span>
               <button id="settings-drag-btn" class="btn btn-sm btn-primary" type="button">Ekranda Sürükle &amp; Boyutlandır (F8)</button>
             </div>
             <div class="grid-4">
@@ -809,7 +999,7 @@
               <div class="field"><label>Çerçeve Rengi</label><input id="vb-border-color" type="color" /></div>
               <div class="field"><label>Çerçeve Kalınlığı (px)</label><input id="vb-border-w" type="number" min="0" max="12" /></div>
               <div class="field">
-                <label>Üst Üste Video Gelirse</label>
+                <label>Üst Üste Video/GIF Gelirse</label>
                 <select id="vb-queue-mode">
                   <option value="queue">Kuyruğa Al (Sırayla Oynat)</option>
                   <option value="override">Öncekini Kes, Yeniyi Oynat</option>
@@ -817,7 +1007,7 @@
               </div>
             </div>
             <label class="check-row" style="margin-top:10px;">
-              <input id="vb-show-banner" type="checkbox" /> Video altında gönderen (@kullanıcı) ve görev şeridini göster
+              <input id="vb-show-banner" type="checkbox" /> Küçük pencere altında gönderen (@kullanıcı) ve görev şeridini göster
             </label>
           </div>
 
@@ -847,7 +1037,7 @@
           <div class="section-card">
             <div class="section-title">
               <span>OBS Studio / TikTok LIVE Studio Tarayıcı Kaynağı (Bonus)</span>
-              <small>İsterseniz oyunu yakalamadan doğrudan yayın programına şeffaf link olarak ekleyin</small>
+              <small>İsterseniz doğrudan yayın programına şeffaf link olarak ekleyin</small>
             </div>
             <div class="media-row" style="margin-bottom:0;">
               <span id="overlay-url-text" class="media-name">http://127.0.0.1:47890/overlay</span>
@@ -858,7 +1048,7 @@
           <div class="section-card">
             <div class="section-title"><span>Yedekleme (İçe / Dışa Aktar)</span></div>
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <button id="export-btn" class="btn" type="button">Ayarları JSON Olarak Kaydet</button>
+              <button id="export-btn" class="btn" type="button">Tüm Ayarları &amp; Şablonları JSON Kaydet</button>
               <button id="import-btn" class="btn" type="button">JSON Yedeği Yükle</button>
             </div>
           </div>
@@ -866,7 +1056,7 @@
       </div>
     </div>
 
-    <!-- TAB 3: EULER & LIVE LOG -->
+    <!-- TAB 5: EULER & LIVE LOG -->
     <div id="tab-euler" class="tab-panel">
       <div class="page-scroll">
         <div class="page-inner">
@@ -877,11 +1067,17 @@
             </div>
             <div class="grid-2">
               <div class="field">
-                <label>Euler API Anahtarı (Repodaki anahtarınız varsayılan olarak eklidir)</label>
+                <label>
+                  <span>EulerStream Bağlantı Kimliği</span>
+                  <span id="euler-key-mode-badge" class="badge" style="background:rgba(16,185,129,0.22);color:#34d399;">🔒 Dahili Gizli Anahtar Aktif</span>
+                </label>
                 <div style="display:flex;gap:6px;">
-                  <input id="euler-key-input" type="password" />
-                  <button id="toggle-key-vis" class="btn btn-sm" type="button">Göster</button>
-                  <button id="reset-key-btn" class="btn btn-sm" type="button">Varsayılan</button>
+                  <input id="euler-key-input" type="password" placeholder="Dahili gizli anahtar aktif (değiştirmek için yeni anahtar girin)" autocomplete="off" />
+                  <button id="save-key-btn" class="btn btn-sm btn-green" type="button">Özel Kullan</button>
+                  <button id="use-builtin-key-btn" class="btn btn-sm" type="button" style="display:none;">Dahiliye Dön</button>
+                </div>
+                <div style="font-size:11px;color:var(--muted);margin-top:3px;">
+                  Dahili anahtar uygulama içinde şifreli/parçalı tutulur ve arayüzde hiçbir zaman gösterilmez.
                 </div>
               </div>
               <div class="field">
@@ -919,14 +1115,18 @@
     </div>
   </div>
 
-  <div id="toast"></div>
+  <div id="toast">
+    <span id="toast-text"></span>
+    <button id="toast-undo-btn" type="button">Geri Al</button>
+  </div>
 
   <script>
     let state = {
       config: null,
       catalog: [],
-      fixedEulerKey: '',
-      eulerStatus: { mode: 'disconnected', message: 'Bağlı değil' },
+      builtinSounds: [],
+      viralSounds: [],
+            eulerStatus: { mode: 'disconnected', message: 'Bağlı değil' },
       editMode: false,
       serverPort: 47890,
       overlayUrl: 'http://127.0.0.1:47890/overlay',
@@ -935,17 +1135,68 @@
     };
     let selectedSlotId = null;
     let saveTimer = null;
+    let lastDeletedSlotsBackup = null;
+    let previewAudio = null;
+
+    let currentSoundMode = 'viral';
+    let currentGifMode = 'trending';
 
     function baseUrl() {
       return `http://127.0.0.1:${state.serverPort}`;
     }
 
-    function showToast(msg) {
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg, undoCallback = null) {
       const el = document.getElementById('toast');
-      el.textContent = msg;
+      const txt = document.getElementById('toast-text');
+      const undoBtn = document.getElementById('toast-undo-btn');
+      txt.textContent = msg;
+      if (undoCallback) {
+        undoBtn.classList.add('visible');
+        undoBtn.onclick = () => {
+          undoCallback();
+          el.classList.remove('show');
+        };
+      } else {
+        undoBtn.classList.remove('visible');
+        undoBtn.onclick = null;
+      }
       el.classList.add('show');
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+      showToast._t = setTimeout(() => el.classList.remove('show'), undoCallback ? 6000 : 2800);
+    }
+
+    function stopPreviewAudio() {
+      if (previewAudio) {
+        try { previewAudio.pause(); previewAudio.src = ''; } catch (e) {}
+        previewAudio = null;
+      }
+    }
+
+    function playPreviewAudio(url) {
+      stopPreviewAudio();
+      previewAudio = new Audio(url);
+      previewAudio.volume = 0.85;
+      previewAudio.play().catch((err) => showToast('Ses önizlenemedi: ' + err.message));
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabName));
+      if (tabName === 'library') {
+        renderLibTargetSelect();
+        if (currentSoundMode === 'local') renderLocalSounds();
+        if (currentGifMode === 'local') renderLocalGifs();
+      } else if (tabName === 'templates') {
+        renderTemplatesGrid();
+      }
     }
 
     function getSlotIconUrl(slot) {
@@ -969,6 +1220,30 @@
     function saveNow() {
       clearTimeout(saveTimer);
       return window.tikgift.saveConfig(state.config);
+    }
+
+    function deleteSlotWithUndo(slotId) {
+      const idx = (state.config.slots || []).findIndex(s => s.id === slotId);
+      if (idx === -1) return;
+      const removed = state.config.slots[idx];
+      const backupSlots = JSON.parse(JSON.stringify(state.config.slots));
+      state.config.slots.splice(idx, 1);
+      if (selectedSlotId === slotId) {
+        selectedSlotId = state.config.slots[0] ? state.config.slots[0].id : null;
+      }
+      renderSlotList();
+      renderEditor();
+      renderLibTargetSelect();
+      saveNow();
+      showToast(`"${(removed.title || 'Hediye').replace(/\n/g, ' ')}" silindi.`, () => {
+        state.config.slots = backupSlots;
+        selectedSlotId = removed.id;
+        renderSlotList();
+        renderEditor();
+        renderLibTargetSelect();
+        saveNow();
+        showToast('Silme işlemi geri alındı.');
+      });
     }
 
     // ==================== RENDER FUNCTIONS ====================
@@ -1022,7 +1297,7 @@
       });
 
       if (!filtered.length) {
-        listEl.innerHTML = '<div style="color:var(--muted);text-align:center;padding:24px;">Eşleşen hediye yok.</div>';
+        listEl.innerHTML = '<div style="color:var(--muted);text-align:center;padding:24px;">Hediye yok. "+ Yeni Hediye" ile ekleyebilirsiniz.</div>';
         return;
       }
 
@@ -1043,6 +1318,7 @@
           <div class="slot-meta">
             <span>${escapeHtml(slot.customGiftName || (cat ? cat.tr : slot.giftId))}</span>
             ${slot.soundFile ? '<span class="badge audio">Ses</span>' : ''}
+            ${slot.gifFile ? '<span class="badge gif">GIF</span>' : ''}
             ${slot.videoFile ? '<span class="badge video">Video</span>' : ''}
           </div>
         `;
@@ -1063,7 +1339,7 @@
         const eyeBtn = document.createElement('button');
         eyeBtn.className = 'icon-btn';
         eyeBtn.title = slot.enabled === false ? 'Göster' : 'Gizle';
-        eyeBtn.textContent = slot.enabled === false ? '✕' : '●';
+        eyeBtn.textContent = slot.enabled === false ? '○' : '●';
         eyeBtn.style.color = slot.enabled === false ? '#64748b' : '#34d399';
         eyeBtn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -1073,8 +1349,18 @@
           saveNow();
         });
 
+        const delBtn = document.createElement('button');
+        delBtn.className = 'icon-btn del-btn';
+        delBtn.title = 'Hediyeyi Sil';
+        delBtn.textContent = '🗑';
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          deleteSlotWithUndo(slot.id);
+        });
+
         btns.appendChild(testBtn);
         btns.appendChild(eyeBtn);
+        btns.appendChild(delBtn);
         card.appendChild(btns);
 
         card.addEventListener('click', () => {
@@ -1159,11 +1445,20 @@
       document.getElementById('ed-y').value = slot.y ?? 50;
 
       const soundNameEl = document.getElementById('ed-sound-name');
-      soundNameEl.textContent = slot.soundName || (slot.soundFile ? slot.soundFile : 'Ses dosyası seçilmedi');
+      soundNameEl.textContent = slot.soundFile
+        ? `${slot.soundCode ? '[' + slot.soundCode + '] ' : ''}${slot.soundName || slot.soundFile}`
+        : 'Ses dosyası seçilmedi';
       soundNameEl.classList.toggle('empty', !slot.soundFile);
       const sVol = Math.round((slot.soundVolume ?? 0.85) * 100);
       document.getElementById('ed-sound-vol').value = sVol;
       document.getElementById('lbl-sound-vol').textContent = `${sVol}%`;
+
+      const gifNameEl = document.getElementById('ed-gif-name');
+      gifNameEl.textContent = slot.gifFile
+        ? `${slot.gifCode ? '[' + slot.gifCode + '] ' : ''}${slot.gifName || slot.gifFile}`
+        : 'Meme GIF seçilmedi';
+      gifNameEl.classList.toggle('empty', !slot.gifFile);
+      document.getElementById('ed-gif-dur').value = slot.gifDurationSec ?? 4;
 
       const videoNameEl = document.getElementById('ed-video-name');
       videoNameEl.textContent = slot.videoName || (slot.videoFile ? slot.videoFile : 'Video dosyası seçilmedi');
@@ -1213,8 +1508,98 @@
 
       document.getElementById('overlay-url-text').textContent = state.overlayUrl;
       document.getElementById('streamer-input').value = c.streamerUsername || '';
-      document.getElementById('euler-key-input').value = c.eulerApiKey || state.fixedEulerKey;
+      const keyBadge = document.getElementById('euler-key-mode-badge');
+      const useBuiltinBtn = document.getElementById('use-builtin-key-btn');
+      if (c.usingCustomEulerKey) {
+        keyBadge.textContent = '🔑 Özel Anahtar Aktif (Gizli)';
+        keyBadge.style.background = 'rgba(34,211,238,0.22)';
+        keyBadge.style.color = '#67e8f9';
+        useBuiltinBtn.style.display = 'inline-flex';
+      } else {
+        keyBadge.textContent = '🔒 Dahili Gizli Anahtar Aktif';
+        keyBadge.style.background = 'rgba(16,185,129,0.22)';
+        keyBadge.style.color = '#34d399';
+        useBuiltinBtn.style.display = 'none';
+      }
       document.getElementById('euler-autoreconnect').checked = c.autoReconnect !== false;
+
+      document.getElementById('giphy-key-input').value = c.giphyApiKey || '';
+      document.getElementById('tenor-key-input').value = c.tenorApiKey || '';
+      updateGifProviderBadge();
+    }
+
+    function updateGifProviderBadge() {
+      const badge = document.getElementById('gif-provider-badge');
+      if (state.config && state.config.giphyApiKey) {
+        badge.textContent = 'GIPHY Resmi API Aktif';
+        badge.style.background = 'rgba(16,185,129,0.22)';
+        badge.style.color = '#34d399';
+      } else if (state.config && state.config.tenorApiKey) {
+        badge.textContent = 'Tenor Resmi API Aktif';
+        badge.style.background = 'rgba(16,185,129,0.22)';
+        badge.style.color = '#34d399';
+      } else {
+        badge.textContent = 'API Key Gerekmeden Aktif (Tenor Web)';
+        badge.style.background = 'rgba(34,211,238,0.18)';
+        badge.style.color = '#67e8f9';
+      }
+    }
+
+    function renderTemplatesGrid() {
+      const grid = document.getElementById('templates-grid');
+      const list = (state.config && state.config.templates) || [];
+      grid.innerHTML = '';
+
+      if (!list.length) {
+        grid.innerHTML = '<div style="color:var(--muted);padding:20px;grid-column:1/-1;text-align:center;">Henüz kendi şablonunuzu kaydetmediniz. Yukarıdan bir isim yazıp mevcut hediye düzeninizi kaydedebilirsiniz.</div>';
+        return;
+      }
+
+      for (const tpl of list) {
+        const card = document.createElement('div');
+        card.className = 'template-card';
+        card.innerHTML = `
+          <div class="template-card-head">
+            <div>
+              <div class="template-name">${escapeHtml(tpl.name)}</div>
+              <div class="template-meta">${tpl.slotCount || (tpl.slots ? tpl.slots.length : 0)} Hediye • ${escapeHtml(tpl.savedAt || '')}</div>
+            </div>
+          </div>
+          <div class="template-btns">
+            <button class="btn btn-sm btn-green tpl-load" type="button">Yükle</button>
+            <button class="btn btn-sm btn-cyan tpl-update" type="button">Mevcutla Güncelle</button>
+            <button class="btn btn-sm btn-danger tpl-del" type="button">🗑 Sil</button>
+          </div>
+        `;
+        card.querySelector('.tpl-load').addEventListener('click', async () => {
+          const res = await window.tikgift.loadTemplate({ templateId: tpl.id });
+          if (res && res.ok) {
+            state.config = res.config;
+            selectedSlotId = state.config.slots[0] ? state.config.slots[0].id : null;
+            renderSlotList();
+            renderEditor();
+            renderSettings();
+            showToast(`"${tpl.name}" şablonu yüklendi!`);
+          }
+        });
+        card.querySelector('.tpl-update').addEventListener('click', async () => {
+          const res = await window.tikgift.updateTemplate({ templateId: tpl.id });
+          if (res && res.ok) {
+            state.config = res.config;
+            renderTemplatesGrid();
+            showToast(`"${tpl.name}" mevcut düzenle güncellendi.`);
+          }
+        });
+        card.querySelector('.tpl-del').addEventListener('click', async () => {
+          const res = await window.tikgift.deleteTemplate({ templateId: tpl.id });
+          if (res && res.ok) {
+            state.config = res.config;
+            renderTemplatesGrid();
+            showToast(`"${tpl.name}" şablonu silindi.`);
+          }
+        });
+        grid.appendChild(card);
+      }
     }
 
     function renderGiftLogs() {
@@ -1242,25 +1627,360 @@
       }
     }
 
-    function escapeHtml(s) {
-      return String(s || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    // ==================== MEME LIBRARY RENDER & SEARCH ====================
+
+    function renderLibTargetSelect() {
+      const sel = document.getElementById('lib-target-slot');
+      const prev = sel.value || selectedSlotId;
+      sel.innerHTML = '';
+      const slots = (state.config && state.config.slots) || [];
+      if (!slots.length) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = '(Önce bir hediye ekleyin)';
+        sel.appendChild(opt);
+        return;
+      }
+      for (const s of slots) {
+        const cat = state.catalog.find(g => g.id === s.giftId);
+        const opt = document.createElement('option');
+        opt.value = s.id;
+        opt.textContent = `${(s.title || 'İsimsiz').replace(/\n/g, ' ')} — (${s.customGiftName || (cat ? cat.tr : s.giftId)})`;
+        if (s.id === prev) opt.selected = true;
+        sel.appendChild(opt);
+      }
+      if (!sel.value && slots[0]) sel.value = slots[0].id;
+    }
+
+    function getTargetSlotId() {
+      return document.getElementById('lib-target-slot').value || selectedSlotId;
+    }
+
+    function renderSoundCards(items, statusMsg) {
+      document.getElementById('sound-lib-status').textContent = statusMsg || '';
+      const box = document.getElementById('sound-results');
+      box.innerHTML = '';
+      if (!items.length) {
+        box.innerHTML = '<div style="color:var(--muted);padding:24px;grid-column:1/-1;text-align:center;">Sonuç bulunamadı. Farklı bir ses adı, kod (B01, M01, L01) veya MyInstants linki deneyin.</div>';
+        return;
+      }
+
+      for (const it of items) {
+        const row = document.createElement('div');
+        row.className = 'sound-item';
+        const codeTag = it.code ? `<span class="badge code">#${escapeHtml(it.code)}</span>` : '';
+        const featuredTag = it.featured ? '<span class="badge" style="background:rgba(245,158,11,0.25);color:#fcd34d;">★ Özel İstek</span>' : '';
+        const srcTag = it.source === 'builtin' ? '<span class="badge audio">Çevrimdışı</span>'
+          : it.source === 'viral' ? '<span class="badge" style="background:rgba(16,185,129,0.22);color:#34d399;">EXE\'de Hazır</span>'
+          : it.source === 'local' ? '<span class="badge" style="background:rgba(16,185,129,0.2);color:#34d399;">Kayıtlı</span>'
+          : it.source === 'viral_online' ? '<span class="badge video">Viral (Online)</span>'
+          : '<span class="badge">MyInstants</span>';
+
+        row.innerHTML = `
+          <div class="sound-item-info">
+            <div class="sound-item-title" title="${escapeHtml(it.title)}">${escapeHtml(it.title)}</div>
+            <div class="sound-item-sub">${codeTag}${featuredTag}${srcTag}</div>
+          </div>
+          <div class="sound-item-actions">
+            <button class="btn btn-sm btn-cyan snd-play" type="button" title="Dinle">▶</button>
+            <button class="btn btn-sm btn-green snd-bind" type="button">+ Bağla</button>
+            ${it.source === 'local' ? '<button class="btn btn-sm btn-danger snd-del" type="button" title="Kütüphaneden Sil">🗑</button>' : ''}
+          </div>
+        `;
+
+        row.querySelector('.snd-play').addEventListener('click', async () => {
+          if (it.source === 'builtin') {
+            playPreviewAudio(`${baseUrl()}/assets/sounds/${encodeURIComponent(it.builtinFile)}`);
+          } else if (it.source === 'viral') {
+            playPreviewAudio(`${baseUrl()}/assets/sounds/viral/${encodeURIComponent(it.builtinFile)}`);
+          } else if (it.source === 'local') {
+            playPreviewAudio(`${baseUrl()}/media/${encodeURIComponent(it.localFileName)}`);
+          } else if (it.audioUrl) {
+            playPreviewAudio(`${baseUrl()}/api/proxy?url=${encodeURIComponent(it.audioUrl)}`);
+          } else if (it.source === 'viral_online') {
+            showToast(`"${it.title}" MyInstants üzerinden bulunuyor...`);
+            const res = await window.tikgift.searchMemeSounds({ query: it.query, mode: 'search' });
+            if (res && res.ok && res.items && res.items[0]) {
+              it.audioUrl = res.items[0].audioUrl;
+              playPreviewAudio(`${baseUrl()}/api/proxy?url=${encodeURIComponent(it.audioUrl)}`);
+            } else {
+              showToast('Ses bulunamadı (internet bağlantınızı kontrol edin).');
+            }
+          }
+        });
+
+        row.querySelector('.snd-bind').addEventListener('click', async (e) => {
+          const slotId = getTargetSlotId();
+          if (!slotId) return showToast('Önce en az bir hediye ekleyin.');
+          const btn = e.currentTarget;
+          btn.disabled = true;
+          btn.textContent = '...';
+
+          let audioUrl = it.audioUrl || '';
+          if (it.source === 'viral_online' && !audioUrl) {
+            const res = await window.tikgift.searchMemeSounds({ query: it.query, mode: 'search' });
+            if (res && res.ok && res.items && res.items[0]) {
+              audioUrl = res.items[0].audioUrl;
+              it.audioUrl = audioUrl;
+            }
+          }
+
+          const res = await window.tikgift.assignMemeSound({
+            slotId,
+            source: it.source === 'viral_online' ? 'myinstants' : it.source,
+            title: it.title,
+            code: it.code,
+            audioUrl,
+            builtinFile: it.builtinFile,
+            localFileName: it.localFileName
+          });
+
+          btn.disabled = false;
+          btn.textContent = '+ Bağla';
+
+          if (res && res.ok) {
+            state.config = res.config;
+            renderSlotList();
+            renderEditor();
+            showToast(`"${it.title}" sesi seçili hediyeye bağlandı!`);
+          } else {
+            showToast('Bağlanamadı: ' + (res && res.error ? res.error : 'Hata'));
+          }
+        });
+
+        const delBtn = row.querySelector('.snd-del');
+        if (delBtn) {
+          delBtn.addEventListener('click', async () => {
+            const res = await window.tikgift.deleteLibraryItem({ kind: 'sound', id: it.id });
+            if (res && res.ok) {
+              state.config = res.config;
+              renderLocalSounds();
+              showToast('Ses kütüphaneden kaldırıldı.');
+            }
+          });
+        }
+
+        box.appendChild(row);
+      }
+    }
+
+    function renderBuiltinSounds(filter = '') {
+      const q = filter.replace(/^#/, '').toLowerCase();
+      const items = state.builtinSounds
+        .filter(s => !q || s.code.toLowerCase().includes(q) || s.title.toLowerCase().includes(q) || s.tags.toLowerCase().includes(q))
+        .map(s => ({ source: 'builtin', code: s.code, title: s.title, builtinFile: s.file }));
+      renderSoundCards(items, `${items.length} dahili çevrimdışı ses efekti (B01–B08) — internetsiz anında çalışır.`);
+    }
+
+    function renderViralSounds(filter = '') {
+      const q = filter.replace(/^#/, '').toLowerCase();
+      const all = state.viralSounds || [];
+      const readyCount = all.filter(s => s.isReady).length;
+      const items = all
+        .filter(s => !q || s.code.toLowerCase().includes(q) || s.title.toLowerCase().includes(q) || (s.tags || '').toLowerCase().includes(q))
+        .map(s => {
+          if (s.bundledFile) {
+            return { source: 'viral', code: s.code, title: s.title, builtinFile: s.bundledFile, featured: s.featured };
+          }
+          if (s.cachedFile) {
+            return { source: 'local', code: s.code, title: s.title, localFileName: s.cachedFile, featured: s.featured };
+          }
+          return { source: 'viral_online', code: s.code, title: s.title, query: (s.queries && s.queries[0]) || s.title, featured: s.featured };
+        });
+      renderSoundCards(items, `${items.length} viral ses (${readyCount}/${all.length} tanesi yerel/EXE içinde hazır) — kodla (V01–V34) veya isimle arayabilirsiniz.`);
+    }
+
+    function renderLocalSounds(filter = '') {
+      const q = filter.replace(/^#/, '').toLowerCase();
+      const list = (state.config && state.config.soundLibrary) || [];
+      const items = list
+        .filter(s => !q || (s.code || '').toLowerCase().includes(q) || (s.externalCode || '').toLowerCase().includes(q) || (s.title || '').toLowerCase().includes(q))
+        .map(s => ({ id: s.id, source: 'local', code: s.code, title: s.title, localFileName: s.fileName }));
+      renderSoundCards(items, `${items.length} kayıtlı kişisel sesiniz (Kod: L01, L02... ile arayabilirsiniz).`);
+    }
+
+    async function runSoundSearch() {
+      const q = (document.getElementById('sound-search-input').value || '').trim();
+      const qClean = q.replace(/^#/, '').toLowerCase();
+
+      if (!q) {
+        if (currentSoundMode === 'builtin') return renderBuiltinSounds();
+        if (currentSoundMode === 'viral') return renderViralSounds();
+        if (currentSoundMode === 'local') return renderLocalSounds();
+      }
+
+      // Direct code matching: V01..V34, B01..B08, L01+
+      if (/^v\d{2}$/i.test(qClean)) {
+        return renderViralSounds(qClean);
+      }
+      if (/^b\d{2}$/i.test(qClean)) {
+        return renderBuiltinSounds(qClean);
+      }
+      if (/^l\d{2,}$/i.test(qClean)) {
+        return renderLocalSounds(qClean);
+      }
+
+      document.getElementById('sound-lib-status').textContent = 'MyInstants üzerinde meme sesleri aranıyor...';
+      document.getElementById('sound-results').innerHTML = '';
+
+      const mode = (!q && (currentSoundMode === 'trending_tr' || currentSoundMode === 'trending_global'))
+        ? currentSoundMode
+        : 'search';
+      const res = await window.tikgift.searchMemeSounds({ query: q, mode });
+
+      // Also prepend matching viral / builtin / local sounds when searching by text
+      const extra = [];
+      if (q) {
+        for (const s of (state.viralSounds || [])) {
+          if (s.title.toLowerCase().includes(qClean) || (s.tags || '').toLowerCase().includes(qClean) || s.code.toLowerCase() === qClean) {
+            if (s.bundledFile) extra.push({ source: 'viral', code: s.code, title: s.title, builtinFile: s.bundledFile, featured: s.featured });
+            else if (s.cachedFile) extra.push({ source: 'local', code: s.code, title: s.title, localFileName: s.cachedFile, featured: s.featured });
+          }
+        }
+        for (const s of (state.config.soundLibrary || [])) {
+          if ((s.title || '').toLowerCase().includes(qClean) || (s.code || '').toLowerCase() === qClean) {
+            extra.push({ id: s.id, source: 'local', code: s.code, title: s.title, localFileName: s.fileName });
+          }
+        }
+        for (const s of state.builtinSounds) {
+          if (s.title.toLowerCase().includes(qClean) || s.tags.toLowerCase().includes(qClean)) {
+            extra.push({ source: 'builtin', code: s.code, title: s.title, builtinFile: s.file });
+          }
+        }
+      }
+
+      const online = (res && res.ok && Array.isArray(res.items)) ? res.items : [];
+      const merged = [...extra, ...online];
+      const msg = res && !res.ok
+        ? `Online arama hatası (${res.error}). Yerel sonuçlar: ${extra.length}`
+        : `${merged.length} ses bulundu${q ? ` ("${q}")` : ''}.`;
+      renderSoundCards(merged, msg);
+    }
+
+    // GIF LIBRARY
+    function renderGifCards(items, statusMsg) {
+      document.getElementById('gif-lib-status').textContent = statusMsg || '';
+      const box = document.getElementById('gif-results');
+      box.innerHTML = '';
+      if (!items.length) {
+        box.innerHTML = '<div style="color:var(--muted);padding:24px;grid-column:1/-1;text-align:center;">GIF bulunamadı. Farklı bir kelime, G01 kodu veya doğrudan .gif linki deneyin.</div>';
+        return;
+      }
+
+      for (const it of items) {
+        const card = document.createElement('div');
+        card.className = 'gif-card';
+        const previewSrc = it.source === 'local'
+          ? `${baseUrl()}/media/${encodeURIComponent(it.localFileName)}`
+          : it.previewUrl;
+
+        card.innerHTML = `
+          <div class="gif-thumb-wrap">
+            <img src="${escapeHtml(previewSrc)}" alt="${escapeHtml(it.title)}" loading="lazy" />
+            ${it.code ? `<span class="gif-code-tag">#${escapeHtml(it.code)}</span>` : ''}
+          </div>
+          <div class="gif-card-body">
+            <div class="gif-card-title" title="${escapeHtml(it.title)}">${escapeHtml(it.title)}</div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-sm btn-green gif-bind" type="button" style="flex:1;">+ Hediyeye Bağla</button>
+              ${it.source === 'local' ? '<button class="btn btn-sm btn-danger gif-del" type="button">🗑</button>' : ''}
+            </div>
+          </div>
+        `;
+
+        card.querySelector('.gif-bind').addEventListener('click', async (e) => {
+          const slotId = getTargetSlotId();
+          if (!slotId) return showToast('Önce en az bir hediye ekleyin.');
+          const btn = e.currentTarget;
+          btn.disabled = true;
+          btn.textContent = 'İndiriliyor...';
+
+          const res = await window.tikgift.assignMemeGif({
+            slotId,
+            source: it.source,
+            title: it.title,
+            code: it.code,
+            gifUrl: it.gifUrl,
+            localFileName: it.localFileName
+          });
+
+          btn.disabled = false;
+          btn.textContent = '+ Hediyeye Bağla';
+
+          if (res && res.ok) {
+            state.config = res.config;
+            renderSlotList();
+            renderEditor();
+            showToast(`"${it.title}" GIF'i seçili hediyeye bağlandı!`);
+          } else {
+            showToast('GIF bağlanamadı: ' + (res && res.error ? res.error : 'Hata'));
+          }
+        });
+
+        const delBtn = card.querySelector('.gif-del');
+        if (delBtn) {
+          delBtn.addEventListener('click', async () => {
+            const res = await window.tikgift.deleteLibraryItem({ kind: 'gif', id: it.id });
+            if (res && res.ok) {
+              state.config = res.config;
+              renderLocalGifs();
+              showToast('GIF kütüphaneden kaldırıldı.');
+            }
+          });
+        }
+
+        box.appendChild(card);
+      }
+    }
+
+    function renderLocalGifs(filter = '') {
+      const q = filter.replace(/^#/, '').toLowerCase();
+      const list = (state.config && state.config.gifLibrary) || [];
+      const items = list
+        .filter(g => !q || (g.code || '').toLowerCase().includes(q) || (g.externalCode || '').toLowerCase().includes(q) || (g.title || '').toLowerCase().includes(q))
+        .map(g => ({ id: g.id, source: 'local', code: g.code, title: g.title, localFileName: g.fileName }));
+      renderGifCards(items, `${items.length} kayıtlı kişisel GIF'iniz (Kod: G01, G02... ile arayabilirsiniz).`);
+    }
+
+    async function runGifSearch(forcedMode = null) {
+      const q = (document.getElementById('gif-search-input').value || '').trim();
+      const qClean = q.replace(/^#/, '').toLowerCase();
+
+      if (/^g\d{2,}$/i.test(qClean)) {
+        return renderLocalGifs(qClean);
+      }
+
+      const mode = forcedMode || (q ? 'search' : 'trending');
+      document.getElementById('gif-lib-status').textContent = 'Meme GIF aranıyor...';
+      document.getElementById('gif-results').innerHTML = '';
+
+      const res = await window.tikgift.searchMemeGifs({ query: q, mode });
+      const online = (res && res.ok && Array.isArray(res.items)) ? res.items : [];
+      const extra = [];
+      if (q) {
+        for (const g of (state.config.gifLibrary || [])) {
+          if ((g.title || '').toLowerCase().includes(qClean) || (g.code || '').toLowerCase() === qClean) {
+            extra.push({ id: g.id, source: 'local', code: g.code, title: g.title, localFileName: g.fileName });
+          }
+        }
+      }
+      const merged = [...extra, ...online];
+      const msg = res && !res.ok
+        ? `GIF arama hatası (${res.error}). Ücretsiz GIPHY API key ekleyebilir veya doğrudan .gif linki yapıştırabilirsiniz.`
+        : `${merged.length} Meme GIF bulundu (Kaynak: ${res.provider || 'web'}).`;
+      renderGifCards(merged, msg);
     }
 
     // ==================== EVENT WIRING ====================
 
     function bindEvents() {
-      // Tabs
       document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-          document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-          btn.classList.add('active');
-          document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
-        });
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('goto-templates-link').addEventListener('click', (e) => {
+        e.preventDefault();
+        switchTab('templates');
       });
 
       // Top bar controls
@@ -1269,8 +1989,8 @@
           window.tikgift.disconnectEuler();
         } else {
           const username = document.getElementById('streamer-input').value.trim();
-          const apiKey = document.getElementById('euler-key-input').value.trim() || state.fixedEulerKey;
-          window.tikgift.connectEuler({ username, apiKey });
+          const customKey = document.getElementById('euler-key-input').value.trim();
+          window.tikgift.connectEuler({ username, apiKey: customKey });
         }
       });
 
@@ -1283,8 +2003,9 @@
       document.getElementById('settings-drag-btn').addEventListener('click', () => window.tikgift.toggleEditMode(true));
       document.getElementById('overlay-vis-btn').addEventListener('click', () => window.tikgift.toggleOverlayVisible());
       document.getElementById('stop-media-btn').addEventListener('click', () => {
+        stopPreviewAudio();
         window.tikgift.stopAllMedia();
-        showToast('Tüm ses ve videolar durduruldu.');
+        showToast('Tüm ses, GIF ve videolar durduruldu.');
       });
 
       // Sidebar actions
@@ -1311,7 +2032,12 @@
           animation: 'bounce',
           soundFile: '',
           soundName: '',
+          soundCode: '',
           soundVolume: 0.85,
+          gifFile: '',
+          gifName: '',
+          gifCode: '',
+          gifDurationSec: 4,
           videoFile: '',
           videoName: '',
           videoVolume: 0.85,
@@ -1327,18 +2053,82 @@
         selectedSlotId = newSlot.id;
         renderSlotList();
         renderEditor();
+        renderLibTargetSelect();
         saveNow();
         showToast('Yeni hediye eklendi.');
       });
 
-      document.getElementById('load-preset-btn').addEventListener('click', async () => {
-        if (!confirm('Mevcut hediye listesi örnek Minecraft şablonuyla değiştirilsin mi?')) return;
+      document.getElementById('clear-all-slots-btn').addEventListener('click', () => {
+        if (!state.config.slots.length) return;
+        const backup = JSON.parse(JSON.stringify(state.config.slots));
+        state.config.slots = [];
+        selectedSlotId = null;
+        renderSlotList();
+        renderEditor();
+        renderLibTargetSelect();
+        saveNow();
+        showToast('Tüm hediyeler temizlendi.', () => {
+          state.config.slots = backup;
+          selectedSlotId = backup[0] ? backup[0].id : null;
+          renderSlotList();
+          renderEditor();
+          renderLibTargetSelect();
+          saveNow();
+          showToast('Hediyeler geri yüklendi.');
+        });
+      });
+
+      // Quick Save Template in Sidebar
+      document.getElementById('quick-tpl-save-btn').addEventListener('click', async () => {
+        const inp = document.getElementById('quick-tpl-name');
+        const name = inp.value.trim();
+        if (!name) return showToast('Lütfen bir şablon adı yazın.');
+        const res = await window.tikgift.saveTemplate({ name });
+        if (res && res.ok) {
+          state.config = res.config;
+          inp.value = '';
+          renderTemplatesGrid();
+          showToast(`"${name}" şablonu kaydedildi!`);
+        }
+      });
+
+      // Templates Tab buttons
+      document.getElementById('tpl-save-btn').addEventListener('click', async () => {
+        const inp = document.getElementById('tpl-name-input');
+        const name = inp.value.trim();
+        if (!name) return showToast('Lütfen bir şablon adı girin.');
+        const res = await window.tikgift.saveTemplate({ name });
+        if (res && res.ok) {
+          state.config = res.config;
+          inp.value = '';
+          renderTemplatesGrid();
+          showToast(`"${name}" şablonu kaydedildi!`);
+        }
+      });
+
+      document.getElementById('tpl-load-minecraft-btn').addEventListener('click', async () => {
         const cfg = await window.tikgift.loadPreset();
         state.config = cfg;
         selectedSlotId = cfg.slots[0] ? cfg.slots[0].id : null;
         renderSlotList();
         renderEditor();
-        showToast('Minecraft şablonu yüklendi.');
+        showToast('Hazır Minecraft şablonu yüklendi.');
+      });
+
+      document.getElementById('tpl-blank-btn').addEventListener('click', () => {
+        const backup = JSON.parse(JSON.stringify(state.config.slots));
+        state.config.slots = [];
+        selectedSlotId = null;
+        renderSlotList();
+        renderEditor();
+        saveNow();
+        showToast('Boş şablon yüklendi.', () => {
+          state.config.slots = backup;
+          selectedSlotId = backup[0] ? backup[0].id : null;
+          renderSlotList();
+          renderEditor();
+          saveNow();
+        });
       });
 
       // Editor header actions
@@ -1360,19 +2150,26 @@
         selectedSlotId = copy.id;
         renderSlotList();
         renderEditor();
+        renderLibTargetSelect();
         saveNow();
         showToast('Hediye kopyalandı.');
       });
 
       document.getElementById('ed-del-btn').addEventListener('click', () => {
         const slot = getSelectedSlot();
-        if (!slot) return;
-        state.config.slots = state.config.slots.filter(s => s.id !== slot.id);
-        selectedSlotId = state.config.slots[0] ? state.config.slots[0].id : null;
-        renderSlotList();
-        renderEditor();
-        saveNow();
-        showToast('Hediye silindi.');
+        if (slot) deleteSlotWithUndo(slot.id);
+      });
+
+      // Quick jump buttons from editor to Meme Library
+      document.getElementById('ed-open-sound-lib').addEventListener('click', () => {
+        switchTab('library');
+        document.getElementById('subtab-sounds-btn').click();
+        if (selectedSlotId) document.getElementById('lib-target-slot').value = selectedSlotId;
+      });
+      document.getElementById('ed-open-gif-lib').addEventListener('click', () => {
+        switchTab('library');
+        document.getElementById('subtab-gifs-btn').click();
+        if (selectedSlotId) document.getElementById('lib-target-slot').value = selectedSlotId;
       });
 
       // Custom icon
@@ -1439,10 +2236,11 @@
         if (!picked) return;
         slot.soundFile = picked.fileName;
         slot.soundName = picked.originalName;
+        slot.soundCode = picked.code || '';
         renderEditor();
         renderSlotList();
         saveNow();
-        showToast('Ses dosyası eklendi.');
+        showToast(`Ses dosyası eklendi (${picked.code || 'Yerel'}).`);
       });
       document.getElementById('ed-test-sound').addEventListener('click', () => {
         const slot = getSelectedSlot();
@@ -1454,6 +2252,7 @@
         if (!slot) return;
         slot.soundFile = '';
         slot.soundName = '';
+        slot.soundCode = '';
         renderEditor();
         renderSlotList();
         saveNow();
@@ -1461,6 +2260,38 @@
       bindSlotField('ed-sound-vol', 'soundVolume', el => Number(el.value) / 100, (s) => {
         document.getElementById('lbl-sound-vol').textContent = `${Math.round(s.soundVolume * 100)}%`;
       });
+
+      // GIF controls
+      document.getElementById('ed-pick-gif').addEventListener('click', async () => {
+        const slot = getSelectedSlot();
+        if (!slot) return;
+        const picked = await window.tikgift.pickMedia('gif');
+        if (!picked) return;
+        slot.gifFile = picked.fileName;
+        slot.gifName = picked.originalName;
+        slot.gifCode = picked.code || '';
+        if (!slot.gifDurationSec) slot.gifDurationSec = 4;
+        renderEditor();
+        renderSlotList();
+        saveNow();
+        showToast(`Meme GIF eklendi (${picked.code || 'Yerel'}).`);
+      });
+      document.getElementById('ed-test-gif').addEventListener('click', () => {
+        const slot = getSelectedSlot();
+        if (!slot || !slot.gifFile) return showToast('Önce bir Meme GIF seçin.');
+        window.tikgift.testMediaOnly({ kind: 'gif', slotId: slot.id });
+      });
+      document.getElementById('ed-clear-gif').addEventListener('click', () => {
+        const slot = getSelectedSlot();
+        if (!slot) return;
+        slot.gifFile = '';
+        slot.gifName = '';
+        slot.gifCode = '';
+        renderEditor();
+        renderSlotList();
+        saveNow();
+      });
+      bindSlotField('ed-gif-dur', 'gifDurationSec', el => Math.max(1, Number(el.value) || 4));
 
       // Video controls
       document.getElementById('ed-pick-video').addEventListener('click', async () => {
@@ -1501,6 +2332,86 @@
       bindSlotField('ed-vy', 'videoY', el => Number(el.value) || 50);
       bindSlotField('ed-vw', 'videoWidth', el => Math.max(160, Number(el.value) || 360));
       bindSlotField('ed-vh', 'videoHeight', el => Math.max(100, Number(el.value) || 220));
+
+      // Meme Library subtabs & searches
+      document.getElementById('subtab-sounds-btn').addEventListener('click', () => {
+        document.getElementById('subtab-sounds-btn').classList.add('active');
+        document.getElementById('subtab-gifs-btn').classList.remove('active');
+        document.getElementById('lib-sounds-panel').style.display = 'block';
+        document.getElementById('lib-gifs-panel').style.display = 'none';
+      });
+      document.getElementById('subtab-gifs-btn').addEventListener('click', () => {
+        document.getElementById('subtab-gifs-btn').classList.add('active');
+        document.getElementById('subtab-sounds-btn').classList.remove('active');
+        document.getElementById('lib-gifs-panel').style.display = 'block';
+        document.getElementById('lib-sounds-panel').style.display = 'none';
+        if (!document.getElementById('gif-results').children.length) {
+          runGifSearch('trending');
+        }
+      });
+
+      document.getElementById('lib-stop-preview-btn').addEventListener('click', stopPreviewAudio);
+      document.getElementById('lib-dl-missing-btn').addEventListener('click', async (e) => {
+        const btn = e.currentTarget;
+        btn.disabled = true;
+        btn.textContent = 'İndiriliyor...';
+        showToast('Eksik viral sesler MyInstants üzerinden indiriliyor...');
+        const res = await window.tikgift.downloadMissingViralSounds();
+        btn.disabled = false;
+        btn.textContent = '⬇ Eksik Viral Sesleri İndir';
+        if (res && res.ok) {
+          state.viralSounds = res.viralSounds || state.viralSounds;
+          state.config = res.config || state.config;
+          renderViralSounds();
+          showToast(`Tamamlandı! ${res.downloaded} yeni ses indirildi.${res.failed ? ` (${res.failed} bulunamadı)` : ''}`);
+        } else {
+          showToast('İndirme sırasında hata oluştu.');
+        }
+      });
+      document.getElementById('sound-search-btn').addEventListener('click', runSoundSearch);
+      document.getElementById('sound-search-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') runSoundSearch();
+      });
+
+      document.querySelectorAll('#sound-filter-pills .pill-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#sound-filter-pills .pill-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentSoundMode = btn.dataset.smode;
+          document.getElementById('sound-search-input').value = '';
+          if (currentSoundMode === 'builtin') renderBuiltinSounds();
+          else if (currentSoundMode === 'viral') renderViralSounds();
+          else if (currentSoundMode === 'local') renderLocalSounds();
+          else runSoundSearch();
+        });
+      });
+
+      document.getElementById('gif-search-btn').addEventListener('click', () => runGifSearch('search'));
+      document.getElementById('gif-search-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') runGifSearch('search');
+      });
+
+      document.querySelectorAll('#gif-filter-pills .pill-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#gif-filter-pills .pill-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentGifMode = btn.dataset.gmode;
+          document.getElementById('gif-search-input').value = '';
+          if (currentGifMode === 'local') renderLocalGifs();
+          else runGifSearch('trending');
+        });
+      });
+
+      document.getElementById('giphy-key-input').addEventListener('input', (e) => {
+        state.config.giphyApiKey = e.target.value.trim();
+        updateGifProviderBadge();
+        scheduleSave();
+      });
+      document.getElementById('tenor-key-input').addEventListener('input', (e) => {
+        state.config.tenorApiKey = e.target.value.trim();
+        updateGifProviderBadge();
+        scheduleSave();
+      });
 
       // General / VideoBox settings
       const bindVb = (id, prop, fn) => {
@@ -1544,7 +2455,7 @@
 
       document.getElementById('export-btn').addEventListener('click', async () => {
         const res = await window.tikgift.exportConfig();
-        if (res && res.ok) showToast('Ayarlar başarıyla dışa aktarıldı.');
+        if (res && res.ok) showToast('Ayarlar ve şablonlar JSON olarak kaydedildi.');
       });
       document.getElementById('import-btn').addEventListener('click', async () => {
         const res = await window.tikgift.importConfig();
@@ -1554,6 +2465,7 @@
           renderSlotList();
           renderEditor();
           renderSettings();
+          renderTemplatesGrid();
           showToast('Yedek dosyası yüklendi!');
         } else if (res && res.error) {
           showToast('Hata: ' + res.error);
@@ -1561,21 +2473,25 @@
       });
 
       // Euler tab controls
-      document.getElementById('toggle-key-vis').addEventListener('click', (e) => {
-        const inp = document.getElementById('euler-key-input');
-        const isPass = inp.type === 'password';
-        inp.type = isPass ? 'text' : 'password';
-        e.target.textContent = isPass ? 'Gizle' : 'Göster';
+      document.getElementById('save-key-btn').addEventListener('click', async () => {
+        const val = document.getElementById('euler-key-input').value.trim();
+        if (!val) return showToast('Özel anahtar girmek için kutuya yazın.');
+        const res = await window.tikgift.setCustomEulerKey(val);
+        if (res && res.ok) {
+          state.config = res.config;
+          document.getElementById('euler-key-input').value = '';
+          renderSettings();
+          showToast('Özel Euler anahtarı gizli olarak kaydedildi.');
+        }
       });
-      document.getElementById('reset-key-btn').addEventListener('click', () => {
-        state.config.eulerApiKey = state.fixedEulerKey;
-        document.getElementById('euler-key-input').value = state.fixedEulerKey;
-        saveNow();
-        showToast('Varsayılan Euler anahtarı geri yüklendi.');
-      });
-      document.getElementById('euler-key-input').addEventListener('input', (e) => {
-        state.config.eulerApiKey = e.target.value.trim();
-        scheduleSave();
+      document.getElementById('use-builtin-key-btn').addEventListener('click', async () => {
+        const res = await window.tikgift.setCustomEulerKey('');
+        if (res && res.ok) {
+          state.config = res.config;
+          document.getElementById('euler-key-input').value = '';
+          renderSettings();
+          showToast('Dahili gizli anahtara geri dönüldü.');
+        }
       });
       document.getElementById('euler-autoreconnect').addEventListener('change', (e) => {
         state.config.autoReconnect = e.target.checked;
@@ -1607,13 +2523,15 @@
 
     window.tikgift.onConfigUpdated((cfg) => {
       state.config = cfg;
-      renderTopControls();
-      renderSettings();
-      const slot = getSelectedSlot();
-      if (slot) {
-        document.getElementById('ed-x').value = slot.x;
-        document.getElementById('ed-y').value = slot.y;
+      if (selectedSlotId && !(cfg.slots || []).some(s => s.id === selectedSlotId)) {
+        selectedSlotId = cfg.slots[0] ? cfg.slots[0].id : null;
       }
+      renderTopControls();
+      renderSlotList();
+      renderEditor();
+      renderSettings();
+      renderTemplatesGrid();
+      renderLibTargetSelect();
     });
 
     window.tikgift.onEditModeChanged((val) => {
@@ -1644,6 +2562,9 @@
       renderSettings();
       renderSlotList();
       renderEditor();
+      renderTemplatesGrid();
+      renderLibTargetSelect();
+      renderViralSounds();
       renderGiftLogs();
     }
 

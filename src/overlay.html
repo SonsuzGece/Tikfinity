@@ -21,7 +21,7 @@
         linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
       background-size: 40px 40px;
-      background-color: rgba(8, 10, 20, 0.28);
+      background-color: rgba(8, 10, 20, 0.30);
     }
 
     #edit-banner {
@@ -31,22 +31,21 @@
       left: 50%;
       transform: translateX(-50%);
       z-index: 99999;
-      background: rgba(15, 17, 26, 0.92);
+      background: rgba(15, 17, 26, 0.94);
       border: 2px solid #ff2d55;
       color: #fff;
-      padding: 10px 18px;
+      padding: 9px 16px;
       border-radius: 999px;
       font-family: "Segoe UI", system-ui, sans-serif;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       align-items: center;
-      gap: 14px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.55);
+      gap: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
       backdrop-filter: blur(8px);
+      white-space: nowrap;
     }
-    body.edit-mode #edit-banner {
-      display: flex;
-    }
+    body.edit-mode #edit-banner { display: flex; }
     #edit-banner .dot {
       width: 10px;
       height: 10px;
@@ -55,6 +54,14 @@
       box-shadow: 0 0 10px #ff2d55;
       animation: pulse 1.2s infinite;
     }
+    #edit-banner .tip-pill {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 3px 8px;
+      border-radius: 999px;
+      color: #e2e8f0;
+      font-size: 11px;
+    }
+    #edit-banner .tip-pill b { color: #38bdf8; }
     #edit-banner button {
       background: #ff2d55;
       color: #fff;
@@ -65,9 +72,102 @@
       font-size: 12px;
       cursor: pointer;
     }
-    #edit-banner button:hover {
-      background: #ff4b6e;
+    #edit-banner button:hover { background: #ff4b6e; }
+
+    /* F8 TRASH CAN DROP ZONE */
+    #trash-zone {
+      display: none;
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 99998;
+      padding: 12px 26px;
+      border-radius: 18px;
+      background: rgba(15, 17, 26, 0.88);
+      border: 2px dashed rgba(239, 68, 68, 0.7);
+      color: #fca5a5;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(8px);
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
+    body.edit-mode #trash-zone { display: flex; }
+    #trash-zone.drag-active {
+      border-style: solid;
+      border-color: #ef4444;
+      background: rgba(127, 29, 29, 0.72);
+      color: #fff;
+      transform: translateX(-50%) scale(1.06);
+    }
+    #trash-zone.hover-delete {
+      background: #ef4444;
+      border-color: #fff;
+      color: #fff;
+      transform: translateX(-50%) scale(1.18);
+      box-shadow: 0 0 36px rgba(239, 68, 68, 0.85);
+    }
+    #trash-zone svg { width: 22px; height: 22px; fill: currentColor; }
+
+    /* INLINE TEXT EDITOR POPUP (LEFT CLICK IN F8) */
+    #inline-editor {
+      display: none;
+      position: fixed;
+      z-index: 100000;
+      transform: translate(-50%, -50%);
+      background: rgba(15, 17, 26, 0.96);
+      border: 2px solid #22d3ee;
+      border-radius: 14px;
+      padding: 12px;
+      width: 240px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.78);
+      font-family: "Segoe UI", system-ui, sans-serif;
+    }
+    #inline-editor.open { display: block; }
+    #inline-editor-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: #67e8f9;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+    #inline-editor textarea {
+      width: 100%;
+      min-height: 64px;
+      background: #0b0d15;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      color: #fff;
+      padding: 8px;
+      font-family: "Segoe UI", sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      resize: none;
+      outline: none;
+      user-select: text;
+    }
+    #inline-editor textarea:focus { border-color: #ff2d55; }
+    #inline-editor-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    #inline-editor-actions button {
+      border: none;
+      border-radius: 7px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    #ie-cancel { background: #334155; color: #e2e8f0; }
+    #ie-save { background: #10b981; color: #fff; }
 
     #stage {
       position: fixed;
@@ -76,9 +176,7 @@
       height: 100vh;
       pointer-events: none;
     }
-    body.edit-mode #stage {
-      pointer-events: auto;
-    }
+    body.edit-mode #stage { pointer-events: auto; }
 
     .gift-slot {
       position: absolute;
@@ -97,9 +195,9 @@
 
     body.edit-mode .gift-slot {
       pointer-events: auto;
-      cursor: grab;
+      cursor: pointer;
       outline: 2px dashed rgba(255, 255, 255, 0.45);
-      background: rgba(15, 17, 26, 0.26);
+      background: rgba(15, 17, 26, 0.28);
     }
     body.edit-mode .gift-slot:hover {
       outline-color: #22d3ee;
@@ -109,6 +207,52 @@
       cursor: grabbing;
       outline: 2px solid #ff2d55;
       z-index: 1000;
+    }
+    body.edit-mode .gift-slot.about-to-delete {
+      outline: 3px solid #ef4444;
+      background: rgba(239, 68, 68, 0.35);
+      transform: translate(-50%, -50%) scale(0.82);
+      opacity: 0.78;
+    }
+
+    /* Per-slot resize handle & dimension pill in F8 mode */
+    .slot-resize-handle {
+      display: none;
+      position: absolute;
+      right: -4px;
+      bottom: -4px;
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      background: linear-gradient(135deg, transparent 45%, #22d3ee 45%);
+      cursor: nwse-resize;
+      z-index: 25;
+    }
+    body.edit-mode .gift-slot:hover .slot-resize-handle,
+    body.edit-mode .gift-slot.resizing .slot-resize-handle {
+      display: block;
+    }
+
+    .slot-size-badge {
+      display: none;
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 17, 26, 0.92);
+      border: 1px solid #22d3ee;
+      color: #67e8f9;
+      font-family: "Segoe UI", sans-serif;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 35;
+    }
+    body.edit-mode .gift-slot.resizing .slot-size-badge {
+      display: block;
     }
 
     .gift-slot.card-pill {
@@ -224,7 +368,7 @@
       100% { transform: translate(-50%, -50%) scale(1); }
     }
 
-    /* Small Video Alert Box */
+    /* Small Video & Meme GIF Alert Box */
     #video-box {
       position: fixed;
       transform: translate(-50%, -50%);
@@ -234,11 +378,9 @@
       z-index: 500;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.22s ease, transform 0.22s ease;
+      transition: opacity 0.22s ease;
     }
-    #video-box.active {
-      opacity: 1;
-    }
+    #video-box.active { opacity: 1; }
     body.edit-mode #video-box {
       opacity: 1;
       pointer-events: auto;
@@ -246,17 +388,17 @@
       background: rgba(15, 17, 26, 0.72);
       border-style: dashed !important;
     }
-    body.edit-mode #video-box.dragging {
-      cursor: grabbing;
-    }
+    body.edit-mode #video-box.dragging { cursor: grabbing; }
 
-    #video-player {
+    #video-player, #gif-player {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      display: block;
+      display: none;
       background: #000;
     }
+    #video-player.showing { display: block; }
+    #gif-player.showing { display: block; object-fit: contain; background: rgba(0,0,0,0.6); }
 
     #video-edit-placeholder {
       display: none;
@@ -270,19 +412,11 @@
       font-family: "Segoe UI", system-ui, sans-serif;
       text-align: center;
       padding: 12px;
-      background: rgba(15, 17, 26, 0.65);
+      background: rgba(15, 17, 26, 0.68);
     }
-    body.edit-mode #video-box:not(.active) #video-edit-placeholder {
-      display: flex;
-    }
-    #video-edit-placeholder strong {
-      font-size: 14px;
-      color: #ff4b6e;
-    }
-    #video-edit-placeholder span {
-      font-size: 12px;
-      color: #cbd5e1;
-    }
+    body.edit-mode #video-box:not(.active) #video-edit-placeholder { display: flex; }
+    #video-edit-placeholder strong { font-size: 13px; color: #ff4b6e; }
+    #video-edit-placeholder span { font-size: 11px; color: #cbd5e1; }
 
     #video-banner {
       display: none;
@@ -291,7 +425,7 @@
       right: 0;
       bottom: 0;
       padding: 8px 12px;
-      background: linear-gradient(to top, rgba(0, 0, 0, 0.88), rgba(0, 0, 0, 0.2));
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.2));
       color: #fff;
       font-family: "Segoe UI", system-ui, sans-serif;
       font-size: 13px;
@@ -300,10 +434,9 @@
       justify-content: space-between;
       gap: 8px;
       text-shadow: 0 2px 6px rgba(0,0,0,0.9);
+      z-index: 15;
     }
-    #video-banner.visible {
-      display: flex;
-    }
+    #video-banner.visible { display: flex; }
     #video-banner .sender {
       color: #38bdf8;
       overflow: hidden;
@@ -330,25 +463,43 @@
       cursor: nwse-resize;
       z-index: 20;
     }
-    body.edit-mode #video-resize-handle {
-      display: block;
-    }
+    body.edit-mode #video-resize-handle { display: block; }
   </style>
 </head>
 <body>
   <div id="edit-banner">
     <span class="dot"></span>
-    <span>DÜZENLEME MODU — Hediyeleri ve Küçük Video Penceresini Sürükleyin</span>
+    <span class="tip-pill"><b>Sol Tık:</b> Yazıyı Değiştir</span>
+    <span class="tip-pill"><b>Sağ Tık Sürükle:</b> Taşı / Çöpe At</span>
+    <span class="tip-pill"><b>Köşe veya Tekerlek:</b> Boyutlandır</span>
     <button id="lock-btn" type="button">Kilitle (F8)</button>
   </div>
 
   <div id="stage"></div>
 
+  <div id="trash-zone">
+    <svg viewBox="0 0 24 24"><path d="M9 3h6l1 2h4v2H4V5h4l1-2zm1 6h2v9h-2V9zm4 0h2v9h-2V9zM6 9h12l-1 11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L6 9z"/></svg>
+    <span id="trash-label">Silmek için hediyeyi sağ tıkla buraya sürükle</span>
+  </div>
+
+  <div id="inline-editor">
+    <div id="inline-editor-label">
+      <span>Yazıyı Düzenle</span>
+      <span style="color:#94a3b8;">Enter: Kaydet • Shift+Enter: Satır</span>
+    </div>
+    <textarea id="ie-textarea"></textarea>
+    <div id="inline-editor-actions">
+      <button id="ie-cancel" type="button">İptal</button>
+      <button id="ie-save" type="button">Kaydet</button>
+    </div>
+  </div>
+
   <div id="video-box">
     <video id="video-player" playsinline></video>
+    <img id="gif-player" alt="Meme GIF" />
     <div id="video-edit-placeholder">
-      <strong>KÜÇÜK VİDEO PENCERESİ</strong>
-      <span>Sürükleyerek taşıyın, sağ alt köşeden boyutlandırın</span>
+      <strong>VİDEO / MEME GIF PENCERESİ</strong>
+      <span>Sağ tıkla taşı • Sağ alt köşeden boyutlandır</span>
       <span id="video-dims-label">360 x 220 px</span>
     </div>
     <div id="video-banner">
@@ -367,8 +518,16 @@
     let editMode = false;
 
     const stageEl = document.getElementById('stage');
+    const trashZoneEl = document.getElementById('trash-zone');
+    const trashLabelEl = document.getElementById('trash-label');
+    const inlineEditorEl = document.getElementById('inline-editor');
+    const ieTextarea = document.getElementById('ie-textarea');
+    const ieSaveBtn = document.getElementById('ie-save');
+    const ieCancelBtn = document.getElementById('ie-cancel');
+
     const videoBoxEl = document.getElementById('video-box');
     const videoPlayerEl = document.getElementById('video-player');
+    const gifPlayerEl = document.getElementById('gif-player');
     const videoBannerEl = document.getElementById('video-banner');
     const vbSenderEl = document.getElementById('vb-sender');
     const vbGiftEl = document.getElementById('vb-gift');
@@ -377,13 +536,73 @@
     const lockBtn = document.getElementById('lock-btn');
 
     const activeAudios = new Set();
-    const videoQueue = [];
-    let isVideoPlaying = false;
-    let videoCutTimer = null;
+    const mediaQueue = [];
+    let isMediaPlaying = false;
+    let mediaCutTimer = null;
+
+    let inlineEditingSlotId = null;
+    const wheelSaveTimers = new Map();
+
+    // Prevent browser context menu in edit mode so right-click drag works cleanly
+    window.addEventListener('contextmenu', (e) => {
+      if (editMode) e.preventDefault();
+    });
 
     lockBtn.addEventListener('click', () => {
+      closeInlineEditor(false);
       if (isElectronOverlay) window.tikgift.exitEditMode();
     });
+
+    function openInlineEditor(slot, clientX, clientY) {
+      inlineEditingSlotId = slot.id;
+      ieTextarea.value = slot.title || '';
+      const px = Math.max(140, Math.min(window.innerWidth - 140, clientX));
+      const py = Math.max(100, Math.min(window.innerHeight - 100, clientY));
+      inlineEditorEl.style.left = `${px}px`;
+      inlineEditorEl.style.top = `${py}px`;
+      inlineEditorEl.classList.add('open');
+      setTimeout(() => {
+        ieTextarea.focus();
+        ieTextarea.select();
+      }, 10);
+    }
+
+    function closeInlineEditor(save) {
+      if (!inlineEditingSlotId) return;
+      const sid = inlineEditingSlotId;
+      inlineEditingSlotId = null;
+      inlineEditorEl.classList.remove('open');
+      if (save && isElectronOverlay) {
+        const nextTitle = ieTextarea.value;
+        const slot = (currentConfig.slots || []).find(s => s.id === sid);
+        if (slot) slot.title = nextTitle;
+        renderOverlay();
+        window.tikgift.updateSlotFields(sid, { title: nextTitle });
+      }
+    }
+
+    ieSaveBtn.addEventListener('click', () => closeInlineEditor(true));
+    ieCancelBtn.addEventListener('click', () => closeInlineEditor(false));
+    ieTextarea.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeInlineEditor(false);
+      } else if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        closeInlineEditor(true);
+      }
+    });
+
+    stageEl.addEventListener('mousedown', (e) => {
+      if (inlineEditingSlotId && !inlineEditorEl.contains(e.target)) {
+        closeInlineEditor(true);
+      }
+    });
+
+    function isPointInTrash(clientX, clientY) {
+      const rect = trashZoneEl.getBoundingClientRect();
+      return clientX >= rect.left - 14 && clientX <= rect.right + 14 && clientY >= rect.top - 14 && clientY <= rect.bottom + 14;
+    }
 
     function getIconUrl(slot) {
       if (slot.customIconFile) {
@@ -423,10 +642,19 @@
       videoDimsEl.textContent = `${Math.round(vb.width)} x ${Math.round(vb.height)} px`;
     }
 
+    function applySlotVisualSizes(slot, imgEl, titleEl, badgeEl) {
+      const globalScale = Number(currentConfig && currentConfig.globalScale) || 1;
+      const iconPx = Math.round((Number(slot.iconSize) || 64) * globalScale);
+      const fontPx = Math.round((Number(slot.fontSize) || 20) * globalScale);
+      imgEl.style.width = `${iconPx}px`;
+      imgEl.style.height = `${iconPx}px`;
+      if (titleEl) titleEl.style.fontSize = `${fontPx}px`;
+      if (badgeEl) badgeEl.textContent = `İkon: ${Math.round(slot.iconSize)}px • Yazı: ${Math.round(slot.fontSize)}px`;
+    }
+
     function renderOverlay() {
       if (!currentConfig) return;
       document.body.style.fontFamily = currentConfig.fontFamily || 'Impact, "Arial Black", "Segoe UI", sans-serif';
-      const globalScale = Number(currentConfig.globalScale) || 1;
 
       stageEl.innerHTML = '';
       const slots = currentConfig.slots || [];
@@ -443,26 +671,27 @@
         el.style.left = `${slot.x}%`;
         el.style.top = `${slot.y}%`;
 
+        const sizeBadge = document.createElement('div');
+        sizeBadge.className = 'slot-size-badge';
+        el.appendChild(sizeBadge);
+
         const iconWrap = document.createElement('div');
         iconWrap.className = 'gift-icon-wrap';
 
         const img = document.createElement('img');
         img.className = 'gift-icon';
         img.src = getIconUrl(slot);
-        const iconPx = Math.round((Number(slot.iconSize) || 64) * globalScale);
-        img.style.width = `${iconPx}px`;
-        img.style.height = `${iconPx}px`;
         iconWrap.appendChild(img);
 
         const titleEl = document.createElement('div');
         titleEl.className = 'gift-title';
         titleEl.textContent = slot.title || '';
-        const fontPx = Math.round((Number(slot.fontSize) || 20) * globalScale);
-        titleEl.style.fontSize = `${fontPx}px`;
         titleEl.style.color = slot.textColor || '#FFFFFF';
         const sw = Number(slot.strokeWidth ?? 4);
         titleEl.style.webkitTextStroke = sw > 0 ? `${Math.max(1, Math.round(sw * 0.65))}px ${slot.strokeColor || '#000000'}` : '0';
         titleEl.style.textShadow = buildStrokeShadow(slot.strokeColor || '#000000', sw);
+
+        applySlotVisualSizes(slot, img, titleEl, sizeBadge);
 
         el.appendChild(iconWrap);
         if (slot.title) el.appendChild(titleEl);
@@ -474,51 +703,147 @@
           el.appendChild(descEl);
         }
 
-        // Dragging support in Edit Mode
-        el.addEventListener('mousedown', (e) => {
-          if (!editMode || !isElectronOverlay) return;
+        const slotResizeHandle = document.createElement('div');
+        slotResizeHandle.className = 'slot-resize-handle';
+        slotResizeHandle.title = 'Sol tıkla sürükleyerek büyüt / küçült';
+        el.appendChild(slotResizeHandle);
+
+        // 1. Corner Resize Handle (Left-click drag to resize icon + font proportionally)
+        slotResizeHandle.addEventListener('mousedown', (e) => {
+          if (!editMode || !isElectronOverlay || e.button !== 0) return;
           e.preventDefault();
           e.stopPropagation();
+          closeInlineEditor(true);
           window.tikgift.selectSlotFromOverlay(slot.id);
-          el.classList.add('dragging');
+          el.classList.add('resizing');
 
           const startX = e.clientX;
           const startY = e.clientY;
-          const origX = (slot.x / 100) * window.innerWidth;
-          const origY = (slot.y / 100) * window.innerHeight;
+          const origIcon = Number(slot.iconSize) || 64;
+          const origFont = Number(slot.fontSize) || 20;
 
           const onMove = (ev) => {
-            const nx = Math.max(2, Math.min(98, ((origX + (ev.clientX - startX)) / window.innerWidth) * 100));
-            const ny = Math.max(2, Math.min(98, ((origY + (ev.clientY - startY)) / window.innerHeight) * 100));
-            slot.x = nx;
-            slot.y = ny;
-            el.style.left = `${nx}%`;
-            el.style.top = `${ny}%`;
+            const delta = ((ev.clientX - startX) + (ev.clientY - startY)) * 0.45;
+            const nextIcon = Math.max(24, Math.min(180, Math.round(origIcon + delta)));
+            const ratio = nextIcon / Math.max(1, origIcon);
+            const nextFont = Math.max(10, Math.min(64, Math.round(origFont * ratio)));
+            slot.iconSize = nextIcon;
+            slot.fontSize = nextFont;
+            applySlotVisualSizes(slot, img, titleEl, sizeBadge);
           };
 
           const onUp = () => {
-            el.classList.remove('dragging');
+            el.classList.remove('resizing');
             window.removeEventListener('mousemove', onMove);
             window.removeEventListener('mouseup', onUp);
-            window.tikgift.updateSlotPos(slot.id, slot.x, slot.y);
+            window.tikgift.updateSlotFields(slot.id, { iconSize: slot.iconSize, fontSize: slot.fontSize });
           };
 
           window.addEventListener('mousemove', onMove);
           window.addEventListener('mouseup', onUp);
         });
 
+        // 2. Mouse Wheel Resize in F8 Mode
+        el.addEventListener('wheel', (e) => {
+          if (!editMode || !isElectronOverlay) return;
+          e.preventDefault();
+          const dir = e.deltaY < 0 ? 1 : -1;
+          if (e.shiftKey) {
+            slot.fontSize = Math.max(10, Math.min(64, (Number(slot.fontSize) || 20) + dir * 2));
+          } else if (e.altKey) {
+            slot.iconSize = Math.max(24, Math.min(180, (Number(slot.iconSize) || 64) + dir * 4));
+          } else {
+            const origIcon = Number(slot.iconSize) || 64;
+            const nextIcon = Math.max(24, Math.min(180, origIcon + dir * 4));
+            const nextFont = Math.max(10, Math.min(64, Math.round((Number(slot.fontSize) || 20) + dir * 1.2)));
+            slot.iconSize = nextIcon;
+            slot.fontSize = nextFont;
+          }
+          el.classList.add('resizing');
+          applySlotVisualSizes(slot, img, titleEl, sizeBadge);
+          clearTimeout(wheelSaveTimers.get(slot.id));
+          wheelSaveTimers.set(slot.id, setTimeout(() => {
+            el.classList.remove('resizing');
+            window.tikgift.updateSlotFields(slot.id, { iconSize: slot.iconSize, fontSize: slot.fontSize });
+          }, 350));
+        }, { passive: false });
+
+        // 3. Left-click: Edit text inline | Right-click drag: Move or drop into Trash Can!
+        el.addEventListener('mousedown', (e) => {
+          if (!editMode || !isElectronOverlay) return;
+          if (e.target === slotResizeHandle) return;
+          e.preventDefault();
+          e.stopPropagation();
+
+          window.tikgift.selectSlotFromOverlay(slot.id);
+
+          // LEFT CLICK -> Edit text inline
+          if (e.button === 0) {
+            openInlineEditor(slot, e.clientX, e.clientY);
+            return;
+          }
+
+          // RIGHT CLICK -> Drag to move or drop in Trash Can
+          if (e.button === 2) {
+            closeInlineEditor(true);
+            el.classList.add('dragging');
+            trashZoneEl.classList.add('drag-active');
+
+            const startX = e.clientX;
+            const startY = e.clientY;
+            const origX = (slot.x / 100) * window.innerWidth;
+            const origY = (slot.y / 100) * window.innerHeight;
+            let overTrash = false;
+
+            const onMove = (ev) => {
+              const nx = Math.max(2, Math.min(98, ((origX + (ev.clientX - startX)) / window.innerWidth) * 100));
+              const ny = Math.max(2, Math.min(98, ((origY + (ev.clientY - startY)) / window.innerHeight) * 100));
+              slot.x = nx;
+              slot.y = ny;
+              el.style.left = `${nx}%`;
+              el.style.top = `${ny}%`;
+
+              overTrash = isPointInTrash(ev.clientX, ev.clientY);
+              trashZoneEl.classList.toggle('hover-delete', overTrash);
+              el.classList.toggle('about-to-delete', overTrash);
+              trashLabelEl.textContent = overTrash ? 'Bırak ve Hediye Slotunu SİL!' : 'Silmek için hediyeyi sağ tıkla buraya sürükle';
+            };
+
+            const onUp = () => {
+              el.classList.remove('dragging', 'about-to-delete');
+              trashZoneEl.classList.remove('drag-active', 'hover-delete');
+              trashLabelEl.textContent = 'Silmek için hediyeyi sağ tıkla buraya sürükle';
+              window.removeEventListener('mousemove', onMove);
+              window.removeEventListener('mouseup', onUp);
+
+              if (overTrash) {
+                currentConfig.slots = (currentConfig.slots || []).filter(s => s.id !== slot.id);
+                renderOverlay();
+                window.tikgift.deleteSlotFromOverlay(slot.id);
+              } else {
+                window.tikgift.updateSlotPos(slot.id, slot.x, slot.y);
+              }
+            };
+
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onUp);
+          }
+        });
+
         stageEl.appendChild(el);
       }
 
-      if (!isVideoPlaying) {
+      if (!isMediaPlaying) {
         applyVideoBoxStyle(currentConfig.videoBox);
       }
     }
 
-    // Video box drag & resize in Edit Mode
+    // Video/GIF box drag (works with right-click OR left-click) & resize in Edit Mode
     videoBoxEl.addEventListener('mousedown', (e) => {
       if (!editMode || !isElectronOverlay || e.target === resizeHandleEl) return;
+      if (e.button !== 0 && e.button !== 2) return;
       e.preventDefault();
+      closeInlineEditor(true);
       videoBoxEl.classList.add('dragging');
       const vb = currentConfig.videoBox;
       const startX = e.clientX;
@@ -565,7 +890,7 @@
       window.addEventListener('mouseup', onUp);
     });
 
-    // ==================== AUDIO & VIDEO PLAYBACK ====================
+    // ==================== AUDIO, VIDEO & MEME GIF PLAYBACK ====================
 
     function playSound(soundFile, volume) {
       if (!soundFile) return;
@@ -579,24 +904,27 @@
       audio.play().catch(cleanup);
     }
 
-    function stopCurrentVideo() {
-      if (videoCutTimer) {
-        clearTimeout(videoCutTimer);
-        videoCutTimer = null;
+    function stopCurrentVisualMedia() {
+      if (mediaCutTimer) {
+        clearTimeout(mediaCutTimer);
+        mediaCutTimer = null;
       }
       try {
         videoPlayerEl.pause();
         videoPlayerEl.removeAttribute('src');
         videoPlayerEl.load();
       } catch (e) {}
+      videoPlayerEl.classList.remove('showing');
+      gifPlayerEl.classList.remove('showing');
+      gifPlayerEl.removeAttribute('src');
       videoBoxEl.classList.remove('active');
       videoBannerEl.classList.remove('visible');
-      isVideoPlaying = false;
+      isMediaPlaying = false;
     }
 
     function stopAllMedia() {
-      videoQueue.length = 0;
-      stopCurrentVideo();
+      mediaQueue.length = 0;
+      stopCurrentVisualMedia();
       for (const a of activeAudios) {
         try { a.pause(); a.src = ''; } catch (e) {}
       }
@@ -604,11 +932,11 @@
       if (currentConfig) applyVideoBoxStyle(currentConfig.videoBox);
     }
 
-    function playNextVideo() {
-      if (isVideoPlaying || videoQueue.length === 0) return;
-      const item = videoQueue.shift();
-      const { slot, sender, count } = item;
-      isVideoPlaying = true;
+    function playNextVisualMedia() {
+      if (isMediaPlaying || mediaQueue.length === 0) return;
+      const item = mediaQueue.shift();
+      const { kind, slot, sender, count } = item;
+      isMediaPlaying = true;
 
       const globalVb = (currentConfig && currentConfig.videoBox) || {};
       const box = slot.useCustomVideoBox
@@ -633,35 +961,51 @@
       }
 
       const finish = () => {
-        stopCurrentVideo();
+        stopCurrentVisualMedia();
         if (currentConfig) applyVideoBoxStyle(currentConfig.videoBox);
-        playNextVideo();
+        playNextVisualMedia();
       };
 
-      videoPlayerEl.onended = finish;
-      videoPlayerEl.onerror = finish;
-      videoPlayerEl.src = `${baseUrl}/media/${encodeURIComponent(slot.videoFile)}`;
-      videoPlayerEl.volume = Math.max(0, Math.min(1, Number(slot.videoVolume ?? 0.85)));
-      videoPlayerEl.muted = videoPlayerEl.volume === 0;
-      videoBoxEl.classList.add('active');
-
-      videoPlayerEl.play().catch(finish);
-
-      const maxSec = Number(slot.videoMaxSec) || 0;
-      if (maxSec > 0) {
-        videoCutTimer = setTimeout(finish, maxSec * 1000);
+      if (kind === 'gif' && slot.gifFile) {
+        videoPlayerEl.classList.remove('showing');
+        gifPlayerEl.onerror = finish;
+        gifPlayerEl.src = `${baseUrl}/media/${encodeURIComponent(slot.gifFile)}?t=${Date.now()}`;
+        gifPlayerEl.classList.add('showing');
+        videoBoxEl.classList.add('active');
+        const durSec = Math.max(1, Number(slot.gifDurationSec) || 4);
+        mediaCutTimer = setTimeout(finish, durSec * 1000);
+        return;
       }
+
+      if (kind === 'video' && slot.videoFile) {
+        gifPlayerEl.classList.remove('showing');
+        videoPlayerEl.onended = finish;
+        videoPlayerEl.onerror = finish;
+        videoPlayerEl.src = `${baseUrl}/media/${encodeURIComponent(slot.videoFile)}`;
+        videoPlayerEl.volume = Math.max(0, Math.min(1, Number(slot.videoVolume ?? 0.85)));
+        videoPlayerEl.muted = videoPlayerEl.volume === 0;
+        videoPlayerEl.classList.add('showing');
+        videoBoxEl.classList.add('active');
+        videoPlayerEl.play().catch(finish);
+
+        const maxSec = Number(slot.videoMaxSec) || 0;
+        if (maxSec > 0) {
+          mediaCutTimer = setTimeout(finish, maxSec * 1000);
+        }
+        return;
+      }
+
+      finish();
     }
 
-    function enqueueVideo(slot, sender, count) {
-      if (!slot.videoFile) return;
+    function enqueueVisualMedia(kind, slot, sender, count) {
       const queueMode = (currentConfig && currentConfig.videoBox && currentConfig.videoBox.queueMode) || 'queue';
       if (queueMode === 'override') {
-        videoQueue.length = 0;
-        stopCurrentVideo();
+        mediaQueue.length = 0;
+        stopCurrentVisualMedia();
       }
-      videoQueue.push({ slot, sender, count });
-      playNextVideo();
+      mediaQueue.push({ kind, slot, sender, count });
+      playNextVisualMedia();
     }
 
     function animateSlot(slot, sender, count) {
@@ -701,24 +1045,27 @@
         if (!slot) return;
         animateSlot(slot, payload.sender || 'izleyici', payload.count || 1);
         if (slot.soundFile) playSound(slot.soundFile, slot.soundVolume);
-        if (slot.videoFile) enqueueVideo(slot, payload.sender || 'izleyici', payload.count || 1);
+        if (slot.gifFile) enqueueVisualMedia('gif', slot, payload.sender || 'izleyici', payload.count || 1);
+        if (slot.videoFile) enqueueVisualMedia('video', slot, payload.sender || 'izleyici', payload.count || 1);
       } else if (payload.type === 'testMediaOnly') {
         const slot = payload.slot;
         if (!slot) return;
         if (payload.kind === 'audio' && slot.soundFile) {
           playSound(slot.soundFile, slot.soundVolume);
+        } else if (payload.kind === 'gif' && slot.gifFile) {
+          enqueueVisualMedia('gif', slot, 'TestIzleyici', 1);
         } else if (payload.kind === 'video' && slot.videoFile) {
-          enqueueVideo(slot, 'TestIzleyici', 1);
+          enqueueVisualMedia('video', slot, 'TestIzleyici', 1);
         }
       }
     }
 
     function setEditMode(val) {
       editMode = isElectronOverlay ? Boolean(val) : false;
+      if (!editMode) closeInlineEditor(false);
       document.body.classList.toggle('edit-mode', editMode);
     }
 
-    // Connect either via Electron IPC or WebSocket (for OBS / TikTok LIVE Studio)
     if (isElectronOverlay) {
       window.tikgift.onOverlayEvent(handleOverlayEvent);
     } else {

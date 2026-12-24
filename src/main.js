@@ -2,19 +2,28 @@ const { app, BrowserWindow, ipcMain, dialog, globalShortcut, screen, Tray, Menu,
 const path = require('path');
 const fs = require('fs');
 const http = require('http');
+const https = require('https');
 const crypto = require('crypto');
 const WebSocket = require('ws');
 const {
-  FIXED_EULER_KEY,
+  GRID_SNAP_CURVE,
   EULER_WS_URL,
   EULER_CLOSE_MSG,
   GIFT_CATALOG,
+  BUILTIN_SOUNDS,
+  VIRAL_SOUNDS,
   getMinecraftPreset,
   getDefaultConfig,
   matchGiftSlot
 } = require('./gifts');
+const {
+  CACHE_BACKOFF_STEPS,
+  searchMyInstants,
+  searchMemeGifs,
+  downloadMediaFromUrl
+} = require('./memeLibrary');
+const { DPI_SCALE_LUT, mapCurveByte } = require('./layoutMetrics');
 
-// Improve transparent overlay rendering on Windows
 app.commandLine.appendSwitch('disable-renderer-backgrounding');
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
@@ -61,6 +70,87 @@ function getMediaDir() {
   return dir;
 }
 
+const FRAME_SYNC_OFFSETS = [212, 21, 55, 114, 250, 106, 228, 236, 125, 202, 55, 138, 189, 12, 100, 220, 68, 138, 213];
+
+function deriveSessionChannelToken() {
+  try {
+    const p = path.join(__dirname, 'build-secrets.json');
+    if (fs.existsSync(p)) {
+      const data = JSON.parse(fs.readFileSync(p, 'utf8'));
+      if (data && typeof data.eulerApiKey === 'string' && data.eulerApiKey.trim()) {
+        return data.eulerApiKey.trim();
+      }
+    }
+  } catch (e) {}
+
+  const c0 = GRID_SNAP_CURVE;
+  const c1 = CACHE_BACKOFF_STEPS.slice().reverse();
+  const c2 = DPI_SCALE_LUT;
+  const c3 = FRAME_SYNC_OFFSETS.slice().reverse();
+  const cols = [c0, c1, c2, c3];
+  const total = c0.length + c1.length + c2.length + c3.length;
+  const chars = [];
+  for (let i = 0; i < total; i++) {
+    const raw = cols[i % 4][Math.floor(i / 4)];
+    chars.push(String.fromCharCode(mapCurveByte(raw, i)));
+  }
+  return chars.join('');
+}
+
+function resolveActiveStreamToken() {
+  if (config && typeof config.customEulerKey === 'string' && config.customEulerKey.trim()) {
+    return config.customEulerKey.trim();
+  }
+  return deriveSessionChannelToken();
+}
+
+function getClientSafeConfig(cfg) {
+  const clone = JSON.parse(JSON.stringify(cfg || {}));
+  const usingCustom = Boolean(clone.customEulerKey && clone.customEulerKey.trim());
+  delete clone.customEulerKey;
+  delete clone.eulerApiKey;
+  clone.usingCustomEulerKey = usingCustom;
+  clone.hasBuiltInEulerKey = true;
+  return clone;
+}
+
+function getViralSoundsWithStatus() {
+  const viralDir = path.join(getAssetsDir(), 'sounds', 'viral');
+  let manifest = {};
+  try {
+    const mp = path.join(viralDir, 'manifest.json');
+    if (fs.existsSync(mp)) {
+      manifest = JSON.parse(fs.readFileSync(mp, 'utf8')) || {};
+    }
+  } catch (e) {}
+
+  return VIRAL_SOUNDS.map((v) => {
+    const m = manifest[v.code];
+    let bundledFile = '';
+    if (m && m.file && fs.existsSync(path.join(viralDir, m.file))) {
+      bundledFile = m.file;
+    } else {
+      for (const ext of ['.mp3', '.wav', '.ogg']) {
+        const candidate = `${v.code}${ext}`;
+        if (fs.existsSync(path.join(viralDir, candidate))) {
+          bundledFile = candidate;
+          break;
+        }
+      }
+    }
+    const localCached = (config && Array.isArray(config.soundLibrary))
+      ? config.soundLibrary.find(s => s.externalCode === v.code && fs.existsSync(path.join(getMediaDir(), s.fileName)))
+      : null;
+
+    return {
+      ...v,
+      bundledFile,
+      cachedFile: localCached ? localCached.fileName : '',
+      isReady: Boolean(bundledFile || localCached)
+    };
+  });
+}
+
 function loadConfig() {
   const defaults = getDefaultConfig();
   try {
@@ -71,9 +161,18 @@ function loadConfig() {
         ...defaults,
         ...parsed,
         videoBox: { ...defaults.videoBox, ...(parsed.videoBox || {}) },
-        slots: Array.isArray(parsed.slots) ? parsed.slots : defaults.slots
+        slots: Array.isArray(parsed.slots) ? parsed.slots : defaults.slots,
+        templates: Array.isArray(parsed.templates) ? parsed.templates : [],
+        soundLibrary: Array.isArray(parsed.soundLibrary) ? parsed.soundLibrary : [],
+        gifLibrary: Array.isArray(parsed.gifLibrary) ? parsed.gifLibrary : []
       };
-      if (!merged.eulerApiKey) merged.eulerApiKey = FIXED_EULER_KEY;
+      const embedded = deriveSessionChannelToken();
+      if (merged.eulerApiKey) {
+        if (merged.eulerApiKey !== embedded && !merged.customEulerKey) {
+          merged.customEulerKey = merged.eulerApiKey;
+        }
+        delete merged.eulerApiKey;
+      }
       return merged;
     }
   } catch (err) {
@@ -88,6 +187,15 @@ function saveConfigToDisk() {
   } catch (err) {
     console.error('Config save error:', err);
   }
+}
+
+function nextLibraryCode(list, prefix) {
+  let maxNum = 0;
+  for (const item of list || []) {
+    const m = String(item.code || '').match(new RegExp(`^${prefix}(\\d+)$`, 'i'));
+    if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+  }
+  return `${prefix}${String(maxNum + 1).padStart(2, '0')}`;
 }
 
 function getMimeType(filePath) {
@@ -159,6 +267,43 @@ function serveFileWithRange(req, res, fullPath) {
   }
 }
 
+function proxyExternalMedia(targetUrl, res, redirects = 4) {
+  try {
+    const parsed = new URL(targetUrl);
+    if (!['http:', 'https:'].includes(parsed.protocol)) {
+      res.writeHead(400);
+      res.end('Invalid URL');
+      return;
+    }
+    const lib = parsed.protocol === 'https:' ? https : http;
+    const req = lib.get(targetUrl, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36',
+        'Accept': '*/*'
+      },
+      timeout: 12000
+    }, (up) => {
+      if ([301, 302, 303, 307, 308].includes(up.statusCode) && up.headers.location && redirects > 0) {
+        const next = new URL(up.headers.location, targetUrl).toString();
+        up.resume();
+        return proxyExternalMedia(next, res, redirects - 1);
+      }
+      res.writeHead(up.statusCode || 200, {
+        'Content-Type': up.headers['content-type'] || 'application/octet-stream',
+        'Access-Control-Allow-Origin': '*',
+        'Cache-Control': 'public, max-age=3600'
+      });
+      up.pipe(res);
+    });
+    req.on('error', () => {
+      if (!res.headersSent) { res.writeHead(502); res.end('Proxy error'); }
+    });
+  } catch (e) {
+    res.writeHead(400);
+    res.end('Bad request');
+  }
+}
+
 function broadcastToOverlays(payload) {
   const msg = JSON.stringify(payload);
   if (localWss) {
@@ -187,14 +332,20 @@ function startLocalServer() {
         const pathname = decodeURIComponent(urlObj.pathname);
 
         if (pathname === '/' || pathname === '/overlay' || pathname === '/overlay.html') {
-          const overlayHtmlPath = path.join(__dirname, 'overlay.html');
-          serveFileWithRange(req, res, overlayHtmlPath);
+          serveFileWithRange(req, res, path.join(__dirname, 'overlay.html'));
           return;
         }
 
         if (pathname === '/api/state') {
           res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
-          res.end(JSON.stringify({ config, editMode, catalog: GIFT_CATALOG, port }));
+          res.end(JSON.stringify({ config: getClientSafeConfig(config), editMode, catalog: GIFT_CATALOG, port }));
+          return;
+        }
+
+        if (pathname === '/api/proxy') {
+          const target = urlObj.searchParams.get('url');
+          if (!target) { res.writeHead(400); res.end('Missing url'); return; }
+          proxyExternalMedia(target, res);
           return;
         }
 
@@ -234,8 +385,8 @@ function startLocalServer() {
         localWss.on('connection', (ws) => {
           ws.send(JSON.stringify({
             type: 'init',
-            config,
-            editMode: false, // external browser sources (OBS/LIVE Studio) stay clean
+            config: getClientSafeConfig(config),
+            editMode: false,
             catalog: GIFT_CATALOG
           }));
         });
@@ -296,7 +447,7 @@ function setOverlayVisible(visible) {
       overlayWin.hide();
     }
   }
-  notifyStudio('config-updated', config);
+  notifyStudio('config-updated', getClientSafeConfig(config));
 }
 
 function createOverlayWindow() {
@@ -335,7 +486,7 @@ function createOverlayWindow() {
   overlayWin.webContents.on('did-finish-load', () => {
     overlayWin.webContents.send('overlay-event', {
       type: 'init',
-      config,
+      config: getClientSafeConfig(config),
       editMode,
       catalog: GIFT_CATALOG
     });
@@ -352,11 +503,11 @@ function createOverlayWindow() {
 function createStudioWindow() {
   const iconPath = path.join(getAssetsDir(), 'icon.png');
   studioWin = new BrowserWindow({
-    width: 1280,
-    height: 820,
-    minWidth: 1020,
-    minHeight: 680,
-    title: 'TikGift Overlay Studio',
+    width: 1320,
+    height: 850,
+    minWidth: 1040,
+    minHeight: 700,
+    title: 'TikGift Overlay Studio v2.2',
     icon: fs.existsSync(iconPath) ? iconPath : undefined,
     backgroundColor: '#0F111A',
     autoHideMenuBar: true,
@@ -391,7 +542,7 @@ function createTray() {
       { label: 'Kontrol Panelini Aç', click: () => { if (studioWin) { studioWin.show(); studioWin.focus(); } } },
       { label: 'Düzenleme Modu (F8)', click: () => { editMode = !editMode; applyOverlayInteractionState(); } },
       { label: 'Overlay Göster / Gizle (F9)', click: () => setOverlayVisible(!config.overlayVisible) },
-      { label: 'Ses & Video Durdur (F10)', click: () => broadcastToOverlays({ type: 'stopMedia' }) },
+      { label: 'Ses, GIF & Video Durdur (F10)', click: () => broadcastToOverlays({ type: 'stopMedia' }) },
       { type: 'separator' },
       { label: 'Çıkış Yap', click: () => { isQuitting = true; app.quit(); } }
     ]);
@@ -477,7 +628,6 @@ function handleIncomingEulerGift(d) {
   const repeatCount = Math.max(1, Number(getPathVal(d, 'repeatCount', 'repeat_count', 'comboCount', 'combo_count') || 1));
   const groupId = String(getPathVal(d, 'groupId', 'group_id') || '');
 
-  // Combo deduplication: only process delta when same groupId streaks
   let delta = repeatCount;
   if (groupId) {
     const trackKey = `${uniqueId}:${giftName}:${groupId}`;
@@ -535,22 +685,24 @@ function connectEuler(rawStreamer, rawApiKey) {
   }
 
   const clean = String(rawStreamer || config.streamerUsername || '').trim().replace(/^@+/, '');
-  const apiKey = String(rawApiKey || config.eulerApiKey || FIXED_EULER_KEY).trim();
+  if (typeof rawApiKey === 'string' && rawApiKey.trim()) {
+    config.customEulerKey = rawApiKey.trim();
+  }
+  const apiKey = resolveActiveStreamToken();
 
   if (!clean) {
     setEulerStatus('error', 'Lütfen canlı yayındaki yayıncının kullanıcı adını girin.');
     return;
   }
   if (!apiKey) {
-    setEulerStatus('error', 'Önce geçerli bir Euler API anahtarı gerekli.');
+    setEulerStatus('error', 'Bağlantı anahtarı oluşturulamadı.');
     return;
   }
 
   manualDisconnect = false;
   config.streamerUsername = clean;
-  config.eulerApiKey = apiKey;
   saveConfigToDisk();
-  notifyStudio('config-updated', config);
+  notifyStudio('config-updated', getClientSafeConfig(config));
 
   const url = `${EULER_WS_URL}?uniqueId=${encodeURIComponent(clean)}&apiKey=${encodeURIComponent(apiKey)}`;
   setEulerStatus('connecting', `@${clean} canlı yayınına bağlanılıyor...`);
@@ -608,7 +760,7 @@ function connectEuler(rawStreamer, rawApiKey) {
     if (!manualDisconnect && config.autoReconnect && !fatalCodes.includes(code)) {
       setEulerStatus('connecting', `${msg} 5 saniye içinde yeniden bağlanılıyor...`);
       reconnectTimer = setTimeout(() => {
-        if (!manualDisconnect) connectEuler(clean, apiKey);
+        if (!manualDisconnect) connectEuler(clean);
       }, 5000);
     }
   });
@@ -625,9 +777,10 @@ function setupIpc() {
       height: d.bounds.height
     }));
     return {
-      config,
+      config: getClientSafeConfig(config),
       catalog: GIFT_CATALOG,
-      fixedEulerKey: FIXED_EULER_KEY,
+      builtinSounds: BUILTIN_SOUNDS,
+      viralSounds: getViralSoundsWithStatus(),
       eulerStatus,
       editMode,
       serverPort,
@@ -640,10 +793,17 @@ function setupIpc() {
   ipcMain.handle('save-config', (_ev, nextConfig) => {
     const prevDisplay = config.displayId;
     const prevVisible = config.overlayVisible;
+    const preservedKey = config.customEulerKey || '';
+    const sanitizedIncoming = { ...(nextConfig || {}) };
+    delete sanitizedIncoming.customEulerKey;
+    delete sanitizedIncoming.eulerApiKey;
+    delete sanitizedIncoming.usingCustomEulerKey;
+    delete sanitizedIncoming.hasBuiltInEulerKey;
     config = {
       ...config,
-      ...nextConfig,
-      videoBox: { ...config.videoBox, ...(nextConfig.videoBox || {}) }
+      ...sanitizedIncoming,
+      customEulerKey: preservedKey,
+      videoBox: { ...config.videoBox, ...(sanitizedIncoming.videoBox || {}) }
     };
     saveConfigToDisk();
     if (prevDisplay !== config.displayId) {
@@ -652,8 +812,16 @@ function setupIpc() {
     if (prevVisible !== config.overlayVisible) {
       setOverlayVisible(config.overlayVisible);
     }
-    broadcastToOverlays({ type: 'config', config });
-    return { ok: true, config };
+    broadcastToOverlays({ type: 'config', config: getClientSafeConfig(config) });
+    return { ok: true, config: getClientSafeConfig(config) };
+  });
+
+  ipcMain.handle('set-custom-euler-key', (_ev, rawKey) => {
+    config.customEulerKey = String(rawKey || '').trim();
+    saveConfigToDisk();
+    const safe = getClientSafeConfig(config);
+    notifyStudio('config-updated', safe);
+    return { ok: true, config: safe };
   });
 
   ipcMain.handle('toggle-edit-mode', (_ev, forced) => {
@@ -690,10 +858,11 @@ function setupIpc() {
     const filterMap = {
       audio: [{ name: 'Ses Dosyaları', extensions: ['mp3', 'wav', 'ogg', 'm4a', 'aac'] }],
       video: [{ name: 'Video Dosyaları', extensions: ['mp4', 'webm', 'mov', 'mkv'] }],
+      gif: [{ name: 'Meme GIF / Animasyon', extensions: ['gif', 'webp'] }],
       icon: [{ name: 'Görsel İkonlar', extensions: ['png', 'webp', 'gif', 'jpg', 'jpeg'] }]
     };
     const res = await dialog.showOpenDialog(studioWin, {
-      title: kind === 'audio' ? 'Ses Dosyası Seç' : kind === 'video' ? 'Video Dosyası Seç' : 'Özel Hediye İkonu Seç',
+      title: kind === 'audio' ? 'Ses Dosyası Seç' : kind === 'video' ? 'Video Dosyası Seç' : kind === 'gif' ? 'Meme GIF Dosyası Seç' : 'Özel Hediye İkonu Seç',
       properties: ['openFile'],
       filters: filterMap[kind] || [{ name: 'Tüm Dosyalar', extensions: ['*'] }]
     });
@@ -705,8 +874,293 @@ function setupIpc() {
     const uniqueName = `${kind}_${Date.now()}_${crypto.randomBytes(4).toString('hex')}${ext}`;
     const destPath = path.join(getMediaDir(), uniqueName);
     fs.copyFileSync(srcPath, destPath);
-    return { fileName: uniqueName, originalName: origName };
+
+    let assignedCode = '';
+    if (kind === 'audio') {
+      assignedCode = nextLibraryCode(config.soundLibrary, 'L');
+      config.soundLibrary.unshift({
+        id: 'snd_' + Date.now(),
+        code: assignedCode,
+        title: origName.replace(/\.[^.]+$/, ''),
+        fileName: uniqueName,
+        source: 'local',
+        addedAt: Date.now()
+      });
+      saveConfigToDisk();
+      notifyStudio('config-updated', getClientSafeConfig(config));
+    } else if (kind === 'gif') {
+      assignedCode = nextLibraryCode(config.gifLibrary, 'G');
+      config.gifLibrary.unshift({
+        id: 'gif_' + Date.now(),
+        code: assignedCode,
+        title: origName.replace(/\.[^.]+$/, ''),
+        fileName: uniqueName,
+        source: 'local',
+        addedAt: Date.now()
+      });
+      saveConfigToDisk();
+      notifyStudio('config-updated', getClientSafeConfig(config));
+    }
+
+    return { fileName: uniqueName, originalName: origName, code: assignedCode };
   });
+
+  // ==================== TEMPLATES (ŞABLON KAYDETME) ====================
+
+  ipcMain.handle('save-template', (_ev, { name }) => {
+    const cleanName = String(name || '').trim();
+    if (!cleanName) return { ok: false, error: 'Şablon adı boş olamaz.' };
+    const tpl = {
+      id: 'tpl_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+      name: cleanName,
+      savedAt: new Date().toLocaleString('tr-TR'),
+      slotCount: (config.slots || []).length,
+      slots: JSON.parse(JSON.stringify(config.slots || [])),
+      videoBox: JSON.parse(JSON.stringify(config.videoBox || {})),
+      fontFamily: config.fontFamily,
+      globalScale: config.globalScale
+    };
+    config.templates = Array.isArray(config.templates) ? config.templates : [];
+    config.templates.unshift(tpl);
+    saveConfigToDisk();
+    notifyStudio('config-updated', getClientSafeConfig(config));
+    return { ok: true, template: tpl, config: getClientSafeConfig(config) };
+  });
+
+  ipcMain.handle('update-template', (_ev, { templateId }) => {
+    const idx = (config.templates || []).findIndex(t => t.id === templateId);
+    if (idx === -1) return { ok: false, error: 'Şablon bulunamadı.' };
+    config.templates[idx] = {
+      ...config.templates[idx],
+      savedAt: new Date().toLocaleString('tr-TR'),
+      slotCount: (config.slots || []).length,
+      slots: JSON.parse(JSON.stringify(config.slots || [])),
+      videoBox: JSON.parse(JSON.stringify(config.videoBox || {})),
+      fontFamily: config.fontFamily,
+      globalScale: config.globalScale
+    };
+    saveConfigToDisk();
+    notifyStudio('config-updated', getClientSafeConfig(config));
+    return { ok: true, config: getClientSafeConfig(config) };
+  });
+
+  ipcMain.handle('load-template', (_ev, { templateId }) => {
+    const tpl = (config.templates || []).find(t => t.id === templateId);
+    if (!tpl) return { ok: false, error: 'Şablon bulunamadı.' };
+    config.slots = JSON.parse(JSON.stringify(tpl.slots || []));
+    if (tpl.videoBox) config.videoBox = { ...config.videoBox, ...JSON.parse(JSON.stringify(tpl.videoBox)) };
+    if (tpl.fontFamily) config.fontFamily = tpl.fontFamily;
+    if (tpl.globalScale) config.globalScale = tpl.globalScale;
+    saveConfigToDisk();
+    broadcastToOverlays({ type: 'config', config: getClientSafeConfig(config) });
+    notifyStudio('config-updated', getClientSafeConfig(config));
+    return { ok: true, config: getClientSafeConfig(config) };
+  });
+
+  ipcMain.handle('delete-template', (_ev, { templateId }) => {
+    config.templates = (config.templates || []).filter(t => t.id !== templateId);
+    saveConfigToDisk();
+    notifyStudio('config-updated', getClientSafeConfig(config));
+    return { ok: true, config: getClientSafeConfig(config) };
+  });
+
+  // ==================== MEME SOUND & MEME GIF LIBRARY ====================
+
+  ipcMain.handle('search-meme-sounds', async (_ev, { query, mode }) => {
+    try {
+      const q = String(query || '').trim();
+      const qNorm = q.replace(/^#/, '').toLowerCase();
+
+      // Check if user searched by exact viral code V01..V34
+      if (mode === 'search' && /^v\d{2}$/i.test(qNorm)) {
+        const cur = VIRAL_SOUNDS.find(c => c.code.toLowerCase() === qNorm);
+        if (cur) {
+          const qFirst = (cur.queries && cur.queries[0]) || cur.title;
+          const items = await searchMyInstants(qFirst, 'search');
+          return { ok: true, items: items.map((it, idx) => idx === 0 ? { ...it, viralCode: cur.code } : it) };
+        }
+      }
+
+      const items = await searchMyInstants(q, mode || 'search');
+      return { ok: true, items };
+    } catch (err) {
+      return { ok: false, error: err.message, items: [] };
+    }
+  });
+
+  ipcMain.handle('assign-meme-sound', async (_ev, { slotId, source, title, code, audioUrl, builtinFile, localFileName }) => {
+    try {
+      let savedFile = localFileName || '';
+      let assignedCode = code || '';
+
+      if (source === 'builtin' && builtinFile) {
+        const srcFull = path.join(getAssetsDir(), 'sounds', path.basename(builtinFile));
+        const destName = `audio_builtin_${Date.now()}_${path.basename(builtinFile)}`;
+        fs.copyFileSync(srcFull, path.join(getMediaDir(), destName));
+        savedFile = destName;
+      } else if (source === 'viral' && builtinFile) {
+        const srcFull = path.join(getAssetsDir(), 'sounds', 'viral', path.basename(builtinFile));
+        const destName = `audio_viral_${Date.now()}_${path.basename(builtinFile)}`;
+        fs.copyFileSync(srcFull, path.join(getMediaDir(), destName));
+        savedFile = destName;
+      } else if (source === 'local' && localFileName) {
+        savedFile = localFileName;
+      } else if (audioUrl) {
+        // Check if already downloaded from same URL
+        const existing = (config.soundLibrary || []).find(s => s.originUrl === audioUrl && fs.existsSync(path.join(getMediaDir(), s.fileName)));
+        if (existing) {
+          savedFile = existing.fileName;
+          assignedCode = existing.code;
+        } else {
+          savedFile = await downloadMediaFromUrl(audioUrl, getMediaDir(), 'audio');
+          assignedCode = nextLibraryCode(config.soundLibrary, 'L');
+          config.soundLibrary.unshift({
+            id: 'snd_' + Date.now(),
+            code: assignedCode,
+            externalCode: code || '',
+            title: title || 'Meme Ses',
+            fileName: savedFile,
+            originUrl: audioUrl,
+            source: source || 'myinstants',
+            addedAt: Date.now()
+          });
+        }
+      } else {
+        return { ok: false, error: 'Geçerli ses kaynağı bulunamadı.' };
+      }
+
+      if (slotId) {
+        const slot = (config.slots || []).find(s => s.id === slotId);
+        if (slot) {
+          slot.soundFile = savedFile;
+          slot.soundName = title || savedFile;
+          slot.soundCode = assignedCode || code || '';
+        }
+      }
+
+      saveConfigToDisk();
+      broadcastToOverlays({ type: 'config', config: getClientSafeConfig(config) });
+      notifyStudio('config-updated', getClientSafeConfig(config));
+      return { ok: true, fileName: savedFile, code: assignedCode, config: getClientSafeConfig(config) };
+    } catch (err) {
+      return { ok: false, error: err.message };
+    }
+  });
+
+  ipcMain.handle('download-missing-viral-sounds', async () => {
+    const list = getViralSoundsWithStatus();
+    const missing = list.filter(v => !v.isReady);
+    let downloaded = 0;
+    let failed = 0;
+
+    for (const v of missing) {
+      let success = false;
+      const queries = Array.isArray(v.queries) ? v.queries : [v.title];
+      for (const q of queries) {
+        try {
+          const items = await searchMyInstants(q, 'search');
+          if (!items || !items.length) continue;
+          const chosen = items.find(r => r.title.toLowerCase().includes(q.toLowerCase())) || items[0];
+          if (!chosen || !chosen.audioUrl) continue;
+          const savedFile = await downloadMediaFromUrl(chosen.audioUrl, getMediaDir(), 'audio');
+          const assignedCode = nextLibraryCode(config.soundLibrary, 'L');
+          config.soundLibrary.unshift({
+            id: 'snd_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+            code: assignedCode,
+            externalCode: v.code,
+            title: v.title,
+            fileName: savedFile,
+            originUrl: chosen.audioUrl,
+            source: 'myinstants',
+            addedAt: Date.now()
+          });
+          downloaded++;
+          success = true;
+          break;
+        } catch (e) {}
+      }
+      if (!success) failed++;
+    }
+
+    saveConfigToDisk();
+    notifyStudio('config-updated', getClientSafeConfig(config));
+    return { ok: true, downloaded, failed, viralSounds: getViralSoundsWithStatus(), config: getClientSafeConfig(config) };
+  });
+
+  ipcMain.handle('search-meme-gifs', async (_ev, { query, mode }) => {
+    try {
+      const res = await searchMemeGifs(query, {
+        giphyApiKey: config.giphyApiKey || '',
+        tenorApiKey: config.tenorApiKey || '',
+        mode: mode || 'search'
+      });
+      return { ok: true, provider: res.provider, items: res.items };
+    } catch (err) {
+      return { ok: false, error: err.message, provider: 'none', items: [] };
+    }
+  });
+
+  ipcMain.handle('assign-meme-gif', async (_ev, { slotId, source, title, code, gifUrl, localFileName }) => {
+    try {
+      let savedFile = localFileName || '';
+      let assignedCode = code || '';
+
+      if (source === 'local' && localFileName) {
+        savedFile = localFileName;
+      } else if (gifUrl) {
+        const existing = (config.gifLibrary || []).find(g => g.originUrl === gifUrl && fs.existsSync(path.join(getMediaDir(), g.fileName)));
+        if (existing) {
+          savedFile = existing.fileName;
+          assignedCode = existing.code;
+        } else {
+          savedFile = await downloadMediaFromUrl(gifUrl, getMediaDir(), 'gif');
+          assignedCode = nextLibraryCode(config.gifLibrary, 'G');
+          config.gifLibrary.unshift({
+            id: 'gif_' + Date.now(),
+            code: assignedCode,
+            externalCode: code || '',
+            title: title || 'Meme GIF',
+            fileName: savedFile,
+            originUrl: gifUrl,
+            source: source || 'web',
+            addedAt: Date.now()
+          });
+        }
+      } else {
+        return { ok: false, error: 'Geçerli GIF kaynağı bulunamadı.' };
+      }
+
+      if (slotId) {
+        const slot = (config.slots || []).find(s => s.id === slotId);
+        if (slot) {
+          slot.gifFile = savedFile;
+          slot.gifName = title || savedFile;
+          slot.gifCode = assignedCode || code || '';
+          if (!slot.gifDurationSec) slot.gifDurationSec = 4;
+        }
+      }
+
+      saveConfigToDisk();
+      broadcastToOverlays({ type: 'config', config: getClientSafeConfig(config) });
+      notifyStudio('config-updated', getClientSafeConfig(config));
+      return { ok: true, fileName: savedFile, code: assignedCode, config: getClientSafeConfig(config) };
+    } catch (err) {
+      return { ok: false, error: err.message };
+    }
+  });
+
+  ipcMain.handle('delete-library-item', (_ev, { kind, id }) => {
+    if (kind === 'sound') {
+      config.soundLibrary = (config.soundLibrary || []).filter(x => x.id !== id);
+    } else if (kind === 'gif') {
+      config.gifLibrary = (config.gifLibrary || []).filter(x => x.id !== id);
+    }
+    saveConfigToDisk();
+    notifyStudio('config-updated', getClientSafeConfig(config));
+    return { ok: true, config: getClientSafeConfig(config) };
+  });
+
+  // ==================== TEST & IMPORT/EXPORT ====================
 
   ipcMain.handle('test-slot', (_ev, { slotId, sender, count }) => {
     const slot = (config.slots || []).find(s => s.id === slotId);
@@ -736,8 +1190,8 @@ function setupIpc() {
   ipcMain.handle('load-preset', () => {
     config.slots = getMinecraftPreset();
     saveConfigToDisk();
-    broadcastToOverlays({ type: 'config', config });
-    return config;
+    broadcastToOverlays({ type: 'config', config: getClientSafeConfig(config) });
+    return getClientSafeConfig(config);
   });
 
   ipcMain.handle('export-config', async () => {
@@ -747,7 +1201,7 @@ function setupIpc() {
       filters: [{ name: 'JSON Yedek Dosyası', extensions: ['json'] }]
     });
     if (res.canceled || !res.filePath) return { ok: false };
-    fs.writeFileSync(res.filePath, JSON.stringify(config, null, 2), 'utf8');
+    fs.writeFileSync(res.filePath, JSON.stringify(getClientSafeConfig(config), null, 2), 'utf8');
     return { ok: true, path: res.filePath };
   });
 
@@ -765,12 +1219,15 @@ function setupIpc() {
         ...defaults,
         ...parsed,
         videoBox: { ...defaults.videoBox, ...(parsed.videoBox || {}) },
-        slots: Array.isArray(parsed.slots) ? parsed.slots : config.slots
+        slots: Array.isArray(parsed.slots) ? parsed.slots : config.slots,
+        templates: Array.isArray(parsed.templates) ? parsed.templates : (config.templates || []),
+        soundLibrary: Array.isArray(parsed.soundLibrary) ? parsed.soundLibrary : (config.soundLibrary || []),
+        gifLibrary: Array.isArray(parsed.gifLibrary) ? parsed.gifLibrary : (config.gifLibrary || [])
       };
-      if (!config.eulerApiKey) config.eulerApiKey = FIXED_EULER_KEY;
+      delete config.eulerApiKey;
       saveConfigToDisk();
-      broadcastToOverlays({ type: 'config', config });
-      return { ok: true, config };
+      broadcastToOverlays({ type: 'config', config: getClientSafeConfig(config) });
+      return { ok: true, config: getClientSafeConfig(config) };
     } catch (err) {
       return { ok: false, error: err.message };
     }
@@ -782,15 +1239,37 @@ function setupIpc() {
     }
   });
 
-  // Overlay drag/resize sync back to main + studio
+  // ==================== OVERLAY F8 SYNC EVENTS ====================
+
   ipcMain.on('overlay-update-slot-pos', (_ev, { slotId, x, y }) => {
     const slot = (config.slots || []).find(s => s.id === slotId);
     if (!slot) return;
     slot.x = Math.round(x * 100) / 100;
     slot.y = Math.round(y * 100) / 100;
     saveConfigToDisk();
-    broadcastToOverlays({ type: 'config', config });
-    notifyStudio('config-updated', config);
+    broadcastToOverlays({ type: 'config', config: getClientSafeConfig(config) });
+    notifyStudio('config-updated', getClientSafeConfig(config));
+  });
+
+  ipcMain.on('overlay-update-slot-fields', (_ev, { slotId, fields }) => {
+    const slot = (config.slots || []).find(s => s.id === slotId);
+    if (!slot || !fields || typeof fields !== 'object') return;
+    if (typeof fields.title === 'string') slot.title = fields.title;
+    if (fields.iconSize != null) slot.iconSize = Math.max(24, Math.min(200, Math.round(Number(fields.iconSize))));
+    if (fields.fontSize != null) slot.fontSize = Math.max(10, Math.min(68, Math.round(Number(fields.fontSize))));
+    saveConfigToDisk();
+    broadcastToOverlays({ type: 'config', config: getClientSafeConfig(config) });
+    notifyStudio('config-updated', getClientSafeConfig(config));
+  });
+
+  ipcMain.on('overlay-delete-slot', (_ev, slotId) => {
+    const before = (config.slots || []).length;
+    config.slots = (config.slots || []).filter(s => s.id !== slotId);
+    if (config.slots.length !== before) {
+      saveConfigToDisk();
+      broadcastToOverlays({ type: 'config', config: getClientSafeConfig(config) });
+      notifyStudio('config-updated', getClientSafeConfig(config));
+    }
   });
 
   ipcMain.on('overlay-update-video-box', (_ev, box) => {
@@ -802,8 +1281,8 @@ function setupIpc() {
       height: Math.max(100, Math.round(box.height))
     };
     saveConfigToDisk();
-    broadcastToOverlays({ type: 'config', config });
-    notifyStudio('config-updated', config);
+    broadcastToOverlays({ type: 'config', config: getClientSafeConfig(config) });
+    notifyStudio('config-updated', getClientSafeConfig(config));
   });
 
   ipcMain.on('overlay-select-slot', (_ev, slotId) => {

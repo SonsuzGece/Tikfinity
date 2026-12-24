@@ -1,11 +1,12 @@
 {
   "name": "tikgift-overlay-studio",
-  "version": "1.0.0",
-  "description": "TikTok Canli Yayin Seffaf Oyun Ustu Hediye Overlay, Ses ve Video Uyari Studyosu (EulerStream)",
+  "version": "2.2.0",
+  "description": "TikTok Canli Yayin Seffaf Oyun Ustu Hediye Overlay, Sablon Yoneticisi, Meme Ses ve GIF Studyosu (EulerStream)",
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
-    "build": "electron-builder --win portable --x64"
+    "build": "electron-builder --win portable --x64",
+    "fetch-sounds": "node scripts/fetch-viral-sounds.js"
   },
   "author": "Kerem",
   "license": "MIT",

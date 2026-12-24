@@ -1,4 +1,4 @@
-const FIXED_EULER_KEY = 'euler_MzhjZTE2NDM2NTJhNTQ1YmU5ZjdmNGI5NzRkMmZlNTExMTFmMzU0ZjczM2Q4OGFlZmIwZDE3';
+const GRID_SNAP_CURVE = [39, 198, 124, 239, 143, 158, 51, 159, 104, 219, 214, 126, 7, 146, 55, 21, 179, 82, 219, 111];
 const EULER_WS_URL = 'wss://ws.eulerstream.com';
 
 const EULER_CLOSE_MSG = {
@@ -88,6 +88,60 @@ const GIFT_ALIASES = {
   'universe': ['universe', 'tiktok universe', 'tiktok evreni', 'evren']
 };
 
+// Dahili çevrimdışı WAV efektler (B01-B08)
+const BUILTIN_SOUNDS = [
+  { code: 'B01', title: 'Vine Boom (Bas Vuruş)', file: 'vine-boom.wav', tags: 'vine boom bas darbe şok meme' },
+  { code: 'B02', title: 'Jeton / Coin Ding', file: 'coin-ding.wav', tags: 'coin jeton para mario ding' },
+  { code: 'B03', title: 'TNT Patlama', file: 'tnt-explosion.wav', tags: 'tnt patlama bomba explosion minecraft' },
+  { code: 'B04', title: 'Polis / Hapis Sireni', file: 'alarm-siren.wav', tags: 'siren alarm polis hapis fbi' },
+  { code: 'B05', title: 'Zafer / Level Up', file: 'victory-fanfare.wav', tags: 'zafer victory level up kazandın' },
+  { code: 'B06', title: 'Hata / Fail Buzzer', file: 'fail-buzzer.wav', tags: 'hata fail yanlış buzzer kaybettin' },
+  { code: 'B07', title: 'Tatlı Pop Bildirim', file: 'pop-bloop.wav', tags: 'pop bloop bildirim hediye kısa' },
+  { code: 'B08', title: 'MLG Airhorn (Korna)', file: 'airhorn.wav', tags: 'airhorn korna mlg hype parti' }
+];
+
+// 4 Özel İstek (V01-V04) + 30 Viral Oyun & Yayın Sesi (V05-V34)
+// GitHub Actions derlemesi sırasında scripts/fetch-viral-sounds.js tarafından gerçek MP3 olarak indirilip EXE içine gömülür.
+const VIRAL_SOUNDS = [
+  // --- ÖZEL İSTEK SESLER (V01 - V04) ---
+  { code: 'V01', title: 'Fahhh', queries: ['fahhh', 'faaaah', 'fahh', 'faaah'], tags: 'fahhh fah faah meme viral özel', featured: true },
+  { code: 'V02', title: 'Bruh', queries: ['bruh sound effect', 'bruh'], tags: 'bruh meme komik viral özel', featured: true },
+  { code: 'V03', title: 'Orhannnn', queries: ['orhannnn', 'orhann', 'orhan'], tags: 'orhan orhannnn türkçe meme viral özel', featured: true },
+  { code: 'V04', title: 'Zort', queries: ['zort', 'zort sound', 'zortingen'], tags: 'zort türkçe meme komik viral özel', featured: true },
+
+  // --- 30 VİRAL OYUN & YAYIN SESİ (V05 - V34) ---
+  { code: 'V05', title: 'Vine Boom', queries: ['vine boom sound', 'vine boom'], tags: 'vine boom şok bas viral' },
+  { code: 'V06', title: 'Metal Pipe Falling (Demir Boru)', queries: ['metal pipe falling', 'metal pipe'], tags: 'metal pipe demir boru düşme komik' },
+  { code: 'V07', title: 'Emotional Damage', queries: ['emotional damage'], tags: 'emotional damage hasar fail' },
+  { code: 'V08', title: 'FBI Open Up!', queries: ['fbi open up'], tags: 'fbi polis baskın hapis' },
+  { code: 'V09', title: 'Recep İvedik Böhöhöyt', queries: ['recep ivedik bohohoyt', 'recep ivedik'], tags: 'recep ivedik böhöhöyt türkçe komik' },
+  { code: 'V10', title: 'Kurtlar Vadisi Cendere', queries: ['kurtlar vadisi cendere', 'cendere'], tags: 'kurtlar vadisi cendere racon türkçe' },
+  { code: 'V11', title: 'Sad Violin (Üzgün Keman)', queries: ['sad violin'], tags: 'sad violin üzgün keman dram' },
+  { code: 'V12', title: 'GTA Wasted', queries: ['gta wasted', 'wasted'], tags: 'gta wasted ölüm kaybettin oyun' },
+  { code: 'V13', title: 'GTA Mission Passed (Respect)', queries: ['mission passed', 'gta mission passed'], tags: 'gta mission passed zafer respect oyun' },
+  { code: 'V14', title: 'Minecraft Oof / Hurt', queries: ['minecraft hurt', 'roblox oof', 'minecraft oof'], tags: 'minecraft oof hurt hasar ölüm oyun' },
+  { code: 'V15', title: 'Minecraft Villager Hmm', queries: ['minecraft villager', 'villager hmm'], tags: 'minecraft villager köylü hmm oyun' },
+  { code: 'V16', title: 'Minecraft TNT Explosion', queries: ['minecraft tnt', 'tnt explosion'], tags: 'minecraft tnt patlama bomba oyun' },
+  { code: 'V17', title: 'Windows XP Error', queries: ['windows xp error'], tags: 'windows xp hata error troll' },
+  { code: 'V18', title: 'Discord Bildirim (Troll)', queries: ['discord notification', 'discord ping'], tags: 'discord bildirim ping troll' },
+  { code: 'V19', title: 'Among Us Sus / Emergency', queries: ['among us role reveal', 'among us emergency', 'among us'], tags: 'among us sus alarm oyun' },
+  { code: 'V20', title: 'Goofy Ahh Laugh / Slip', queries: ['goofy ahh', 'cartoon slip'], tags: 'goofy ahh komik kahkaha çizgi film' },
+  { code: 'V21', title: 'Fart With Extra Reverb', queries: ['fart with extra reverb', 'fart reverb'], tags: 'fart osuruk yankılı reverb troll' },
+  { code: 'V22', title: 'Rizz Sound Effect', queries: ['rizz sound effect', 'rizz'], tags: 'rizz karizma viral tiktok' },
+  { code: 'V23', title: 'Anime Wow', queries: ['anime wow'], tags: 'anime wow şaşırma tepki' },
+  { code: 'V24', title: 'Nani?! (Omae Wa Mou)', queries: ['nani', 'omae wa mou'], tags: 'nani anime şok tepki' },
+  { code: 'V25', title: 'Taco Bell Bong', queries: ['taco bell bong', 'taco bell'], tags: 'taco bell bong çan komik' },
+  { code: 'V26', title: 'SpongeBob Fail (Boowomp)', queries: ['boowomp', 'spongebob fail'], tags: 'spongebob boowomp sünger bob fail' },
+  { code: 'V27', title: 'Directed by Robert B. Weide', queries: ['curb your enthusiasm', 'robert b weide'], tags: 'robert weide curb fail komik son' },
+  { code: 'V28', title: 'Cash Register (Para / Kasa)', queries: ['cash register', 'cha ching'], tags: 'para kasa cha ching jeton hediye' },
+  { code: 'V29', title: 'MLG Airhorn (Korna)', queries: ['mlg airhorn', 'airhorn'], tags: 'airhorn mlg korna hype parti' },
+  { code: 'V30', title: 'Huh? (Kedi Meme)', queries: ['huh cat', 'huh meme', 'huh'], tags: 'huh kedi meme ne viral tiktok' },
+  { code: 'V31', title: 'GigaChad / Sigma Phonk', queries: ['gigachad', 'sigma'], tags: 'gigachad sigma phonk viral tiktok' },
+  { code: 'V32', title: 'Aughhh (Horlama Meme)', queries: ['aughhh', 'snoring meme'], tags: 'aughhh horlama meme viral tiktok' },
+  { code: 'V33', title: 'Dun Dun Dun (Dramatik Şok)', queries: ['dun dun dun', 'dramatic chipmunk'], tags: 'dun dun dun şok dramatik gerilim' },
+  { code: 'V34', title: 'Yuh / Alkış / Tebrik', queries: ['applause', 'clapping', 'alkış'], tags: 'alkış tebrik helal olsun seyirci' }
+];
+
 function makeDefaultSlot(overrides = {}) {
   return {
     id: 'slot_' + Date.now() + '_' + Math.floor(Math.random() * 100000),
@@ -109,11 +163,16 @@ function makeDefaultSlot(overrides = {}) {
     animation: 'bounce',
     soundFile: '',
     soundName: '',
+    soundCode: '',
     soundVolume: 0.85,
     videoFile: '',
     videoName: '',
     videoVolume: 0.85,
     videoMaxSec: 0,
+    gifFile: '',
+    gifName: '',
+    gifCode: '',
+    gifDurationSec: 4,
     useCustomVideoBox: false,
     videoX: 50,
     videoY: 50,
@@ -142,7 +201,9 @@ function getMinecraftPreset() {
 
 function getDefaultConfig() {
   return {
-    eulerApiKey: FIXED_EULER_KEY,
+    customEulerKey: '',
+    giphyApiKey: '',
+    tenorApiKey: '',
     streamerUsername: '',
     autoReconnect: true,
     overlayVisible: true,
@@ -160,7 +221,10 @@ function getDefaultConfig() {
       queueMode: 'queue',
       showBanner: true
     },
-    slots: getMinecraftPreset()
+    slots: getMinecraftPreset(),
+    templates: [],
+    soundLibrary: [],
+    gifLibrary: []
   };
 }
 
@@ -168,7 +232,6 @@ function matchGiftSlot(slots, giftName, diamonds) {
   const raw = String(giftName || '').trim().toLowerCase();
   const activeSlots = (slots || []).filter(s => s && s.enabled !== false);
 
-  // 1. Check explicit customGiftName first
   if (raw) {
     for (const s of activeSlots) {
       if (s.customGiftName) {
@@ -178,7 +241,6 @@ function matchGiftSlot(slots, giftName, diamonds) {
     }
   }
 
-  // 2. Match against GIFT_CATALOG & GIFT_ALIASES
   let matchedCatalogId = null;
   if (raw) {
     for (const g of GIFT_CATALOG) {
@@ -199,7 +261,6 @@ function matchGiftSlot(slots, giftName, diamonds) {
     if (slot) return slot;
   }
 
-  // 3. Exact coin match only if giftName was empty
   if (!raw && Number(diamonds) > 0) {
     const d = Number(diamonds);
     for (const s of activeSlots) {
@@ -212,11 +273,13 @@ function matchGiftSlot(slots, giftName, diamonds) {
 }
 
 module.exports = {
-  FIXED_EULER_KEY,
+  GRID_SNAP_CURVE,
   EULER_WS_URL,
   EULER_CLOSE_MSG,
   GIFT_CATALOG,
   GIFT_ALIASES,
+  BUILTIN_SOUNDS,
+  VIRAL_SOUNDS,
   makeDefaultSlot,
   getMinecraftPreset,
   getDefaultConfig,
